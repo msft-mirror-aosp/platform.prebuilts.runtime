@@ -43,7 +43,7 @@ BuildSource = collections.namedtuple("BuildSource", [
 ARCHES = ["arm", "arm64", "x86", "x86_64"]
 
 # CI build for SDK snapshots
-SDK_SOURCE = BuildSource("aosp-main",
+SDK_SOURCE = BuildSource("main",
                          "mainline_modules_sdks-trunk_staging-userdebug")
 
 # Architecture-specific CI builds for APEXes. These are only used in the chroot
@@ -53,7 +53,7 @@ SDK_SOURCE = BuildSource("aosp-main",
 # There are currently no CI builds except for x86_64, so APEX updates are
 # skipped by default.
 APEX_SOURCE = {
-    "x86_64": BuildSource("aosp-main",
+    "x86_64": BuildSource("main",
                           "mainline_modules_x86_64-trunk_staging-userdebug"),
 }
 
@@ -171,15 +171,15 @@ def install_platform_mainline_sdk_entries(sdk_type):
 def install_entries():
   return (
     # Conscrypt
-    install_apex_entries("conscrypt", "com.android.conscrypt") +
+    install_apex_entries("conscrypt", "com.google.android.conscrypt") +
     install_unbundled_sdk_entries(
-        "com.android.conscrypt", "conscrypt-module", "sdk",
+        "com.google.android.conscrypt", "conscrypt-module", "sdk",
         "prebuilts/module_sdk/conscrypt/current") +
     install_unbundled_sdk_entries(
-        "com.android.conscrypt", "conscrypt-module", "test-exports",
+        "com.google.android.conscrypt", "conscrypt-module", "test-exports",
         "prebuilts/module_sdk/conscrypt/current/test-exports") +
     install_unbundled_sdk_entries(
-        "com.android.conscrypt", "conscrypt-module", "host-exports",
+        "com.google.android.conscrypt", "conscrypt-module", "host-exports",
         "prebuilts/module_sdk/conscrypt/current/host-exports") +
 
     # Runtime (Bionic)
@@ -228,7 +228,7 @@ def fetch_artifact(branch, target, build, fetch_pattern, local_dir, zip_entry=No
 
 def start_branch(git_branch_name, git_dirs):
   """Creates a new repo branch in the given projects."""
-  check_call(["repo", "start", git_branch_name] + git_dirs)
+  check_call(["repo", "start", "--head", git_branch_name] + git_dirs)
   # In case the branch already exists we reset it to upstream, to get a clean
   # update CL.
   for git_dir in git_dirs:
@@ -421,27 +421,19 @@ def install_paths_per_git_root(roots, paths):
 
 
 def get_args():
-  need_aosp_main_throttled = any(
-      source is not None and source.branch == "aosp-main-throttled"
-      for source in ([SDK_SOURCE] + list(APEX_SOURCE.values())))
-  if need_aosp_main_throttled:
-    epilog="Either --aosp-main-build and --aosp-main-throttled-build, or --local-dist, is required."
-  else:
-    epilog="Either --aosp-main-build or --local-dist is required."
+  epilog="Either --main-build or --local-dist is required."
 
   """Parses and returns command line arguments."""
   parser = argparse.ArgumentParser(epilog=epilog)
 
-  parser.add_argument("--aosp-main-build", metavar="NUMBER",
-                      help="Build number to fetch from aosp-main")
-  parser.add_argument("--aosp-main-throttled-build", metavar="NUMBER",
-                      help="Build number to fetch from aosp-main-throttled")
+  parser.add_argument("--main-build", metavar="NUMBER",
+                      help="Build number to fetch from main")
   parser.add_argument("--local-dist", metavar="PATH",
                       help="Take prebuilts from this local dist dir instead of "
                       "using fetch_artifact")
   parser.add_argument("--local-dist-riscv64", metavar="PATH",
                       help="Copy riscv64 prebuilts from a local path, which "
-                      "must be $HOME/<path-to-aosp-root>/out/dist with prebuilts "
+                      "must be $HOME/<path-to-android-root>/out/dist with prebuilts "
                       "already built for aosp_riscv64-trunk_staging-userdebug "
                       "target as described in README_riscv64.md. Only "
                       "riscv64-specific files and Android.bp are updated.")
@@ -470,10 +462,9 @@ def get_args():
     ARCHES = ["riscv64"]
     args.local_dist = args.local_dist_riscv64
 
-  got_build_numbers = bool(args.aosp_main_build and
-                           (args.aosp_main_throttled_build or not need_aosp_main_throttled))
-  if ((not got_build_numbers and not args.local_dist) or
-      (got_build_numbers and args.local_dist)):
+  got_build_number = bool(args.main_build)
+  if ((not got_build_number and not args.local_dist) or
+      (got_build_number and args.local_dist)):
     sys.exit(parser.format_help())
 
   return args
@@ -487,10 +478,9 @@ def main():
     sys.exit("This script must be run in the root of the Android build tree.")
 
   build_numbers = None
-  if args.aosp_main_build:
+  if args.main_build:
     build_numbers = {
-        "aosp-main": args.aosp_main_build,
-        "aosp-main-throttled": args.aosp_main_throttled_build,
+        "main": args.main_build,
     }
 
   entries = install_entries()
@@ -507,8 +497,8 @@ def main():
       GIT_PROJECT_ROOTS, install_paths)
 
   git_branch_name = PREBUILT_DESCR.lower().replace(" ", "-") + "-update"
-  if args.aosp_main_build:
-    git_branch_name += "-" + args.aosp_main_build
+  if args.main_build:
+    git_branch_name += "-" + args.main_build
 
   if not args.skip_cls:
     git_paths = list(install_paths_per_root.keys())
