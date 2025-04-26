@@ -11,12 +11,11 @@ To update:
 
 1. Submit the changes that need to go into the prebuilts.
 
-2. Wait for new builds on branches `aosp-main` and/or `aosp-main-throttled`,
-   depending on which prebuilts are required. See `update.py` for details about
-   which branches and targets are used for what.
+2. Wait for new builds on the `git_main` branch.
 
-   In general `mainline_modules_sdks-trunk_staging-userdebug` is the slowest
-   build to complete, so look for that to be on the safe side.
+   You need to search for a build that have all applicable targets built, e.g.
+   both `mainline_modules_sdks-trunk_staging-userdebug` and
+   `mainline_modules_x86_64-trunk_staging-userdebug`.
 
 3. Edit the list returned by `install_entries` in `update.py` in this directory
    to only cover the updates you need (this change shouldn't be submitted).
@@ -24,11 +23,10 @@ To update:
 4. Run:
 
    ```
-   prebuilts/runtime/mainline/update.py \
-     --aosp-main-build <build id> --aosp-main-throttled-build <build id>
+   prebuilts/runtime/mainline/update.py --main-build <build id>
    ```
 
-   where the two `<build id>` are the builds from step #2.
+   where `<build id>` is the build from step #2.
 
    The script will download, extract and put the right prebuilts in the right
    places in `prebuilts/runtime`, `prebuilts/module_sdk/conscrypt`, and/or
