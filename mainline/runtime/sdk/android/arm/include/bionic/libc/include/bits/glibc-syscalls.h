@@ -36,9 +36,6 @@
 #if defined(__NR_arch_prctl)
   #define SYS_arch_prctl __NR_arch_prctl
 #endif
-#if defined(__NR_arch_specific_syscall)
-  #define SYS_arch_specific_syscall __NR_arch_specific_syscall
-#endif
 #if defined(__NR_arm_fadvise64_64)
   #define SYS_arm_fadvise64_64 __NR_arm_fadvise64_64
 #endif
@@ -441,6 +438,9 @@
 #if defined(__NR_getxattr)
   #define SYS_getxattr __NR_getxattr
 #endif
+#if defined(__NR_getxattrat)
+  #define SYS_getxattrat __NR_getxattrat
+#endif
 #if defined(__NR_gtty)
   #define SYS_gtty __NR_gtty
 #endif
@@ -557,6 +557,9 @@
 #endif
 #if defined(__NR_listxattr)
   #define SYS_listxattr __NR_listxattr
+#endif
+#if defined(__NR_listxattrat)
+  #define SYS_listxattrat __NR_listxattrat
 #endif
 #if defined(__NR_llistxattr)
   #define SYS_llistxattr __NR_llistxattr
@@ -924,6 +927,9 @@
 #if defined(__NR_removexattr)
   #define SYS_removexattr __NR_removexattr
 #endif
+#if defined(__NR_removexattrat)
+  #define SYS_removexattrat __NR_removexattrat
+#endif
 #if defined(__NR_rename)
   #define SYS_rename __NR_rename
 #endif
@@ -1161,6 +1167,9 @@
 #if defined(__NR_setxattr)
   #define SYS_setxattr __NR_setxattr
 #endif
+#if defined(__NR_setxattrat)
+  #define SYS_setxattrat __NR_setxattrat
+#endif
 #if defined(__NR_sgetmask)
   #define SYS_sgetmask __NR_sgetmask
 #endif
@@ -1272,9 +1281,6 @@
 #if defined(__NR_syscall)
   #define SYS_syscall __NR_syscall
 #endif
-#if defined(__NR_syscalls)
-  #define SYS_syscalls __NR_syscalls
-#endif
 #if defined(__NR_sysfs)
   #define SYS_sysfs __NR_sysfs
 #endif
@@ -1370,6 +1376,9 @@
 #endif
 #if defined(__NR_unshare)
   #define SYS_unshare __NR_unshare
+#endif
+#if defined(__NR_uretprobe)
+  #define SYS_uretprobe __NR_uretprobe
 #endif
 #if defined(__NR_uselib)
   #define SYS_uselib __NR_uselib

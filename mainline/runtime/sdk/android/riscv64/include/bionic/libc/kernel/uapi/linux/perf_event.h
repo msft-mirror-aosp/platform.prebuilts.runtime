@@ -265,7 +265,12 @@ struct perf_event_attr {
   __u16 sample_max_stack;
   __u16 __reserved_2;
   __u32 aux_sample_size;
-  __u32 __reserved_3;
+  union {
+    __u32 aux_action;
+    struct {
+      __u32 aux_start_paused : 1, aux_pause : 1, aux_resume : 1, __reserved_3 : 29;
+    };
+  };
   __u64 sig_data;
   __u64 config3;
 };
@@ -460,6 +465,8 @@ union perf_mem_data_src {
 #define PERF_MEM_LVLNUM_L2 0x02
 #define PERF_MEM_LVLNUM_L3 0x03
 #define PERF_MEM_LVLNUM_L4 0x04
+#define PERF_MEM_LVLNUM_L2_MHB 0x05
+#define PERF_MEM_LVLNUM_MSC 0x06
 #define PERF_MEM_LVLNUM_UNC 0x08
 #define PERF_MEM_LVLNUM_CXL 0x09
 #define PERF_MEM_LVLNUM_IO 0x0a
