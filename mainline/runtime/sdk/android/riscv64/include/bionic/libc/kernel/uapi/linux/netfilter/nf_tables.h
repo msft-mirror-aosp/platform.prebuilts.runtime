@@ -285,10 +285,14 @@ enum nft_immediate_attributes {
 };
 #define NFTA_IMMEDIATE_MAX (__NFTA_IMMEDIATE_MAX - 1)
 enum nft_bitwise_ops {
-  NFT_BITWISE_BOOL,
+  NFT_BITWISE_MASK_XOR,
   NFT_BITWISE_LSHIFT,
   NFT_BITWISE_RSHIFT,
+  NFT_BITWISE_AND,
+  NFT_BITWISE_OR,
+  NFT_BITWISE_XOR,
 };
+#define NFT_BITWISE_BOOL NFT_BITWISE_MASK_XOR
 enum nft_bitwise_attributes {
   NFTA_BITWISE_UNSPEC,
   NFTA_BITWISE_SREG,
@@ -298,6 +302,7 @@ enum nft_bitwise_attributes {
   NFTA_BITWISE_XOR,
   NFTA_BITWISE_OP,
   NFTA_BITWISE_DATA,
+  NFTA_BITWISE_SREG2,
   __NFTA_BITWISE_MAX
 };
 #define NFTA_BITWISE_MAX (__NFTA_BITWISE_MAX - 1)
@@ -695,7 +700,7 @@ enum nft_secmark_attributes {
   __NFTA_SECMARK_MAX,
 };
 #define NFTA_SECMARK_MAX (__NFTA_SECMARK_MAX - 1)
-#define NFT_SECMARK_CTX_MAXLEN 256
+#define NFT_SECMARK_CTX_MAXLEN 4096
 enum nft_reject_types {
   NFT_REJECT_ICMP_UNREACH,
   NFT_REJECT_TCP_RST,
