@@ -41,3 +41,16 @@ java_import {
         "com.android.art.debug",
     ],
 }
+
+
+java_import {
+    name: "android.app.privatecompute.flags-aconfig-java-export",
+    prefer: false,
+    jars: ["android.app.privatecompute.flags-aconfig-java-export.jar"],
+    min_sdk_version: "31",
+    visibility: ["//art:__subpackages__"],
+    apex_available: [
+        "com.android.art",
+        "com.android.art.debug",
+    ],
+}
