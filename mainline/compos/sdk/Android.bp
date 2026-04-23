@@ -7,12 +7,12 @@ package {
 }
 
 apex_contributions_defaults {
-    name: "compos_module_exports.contributions",
+    name: "compos-module-sdk.contributions",
     contents: ["prebuilt_libcom_android_compos_ffi_cpp_wrapper"],
 }
 
 license {
-    name: "compos_module_exports_Android-Apache-2.0",
+    name: "compos-module-sdk_Android-Apache-2.0",
     visibility: ["//visibility:private"],
     license_kinds: ["SPDX-license-identifier-Apache-2.0"],
     license_text: ["licenses/build/soong/licenses/LICENSE"],
@@ -26,7 +26,7 @@ cc_prebuilt_library_static {
         "com.android.art",
         "com.android.art.debug",
     ],
-    licenses: ["compos_module_exports_Android-Apache-2.0"],
+    licenses: ["compos-module-sdk_Android-Apache-2.0"],
     host_supported: true,
     compile_multilib: "both",
     shared_libs: ["libbase"],
