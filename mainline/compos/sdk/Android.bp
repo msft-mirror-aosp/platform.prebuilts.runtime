@@ -53,6 +53,9 @@ cc_prebuilt_library_static {
         android_x86: {
             srcs: ["android/x86/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
         },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
         linux_glibc: {
             compile_multilib: "both",
         },
