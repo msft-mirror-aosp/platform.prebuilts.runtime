@@ -47,7 +47,6 @@ cc_prebuilt_binary {
     compile_multilib: "64",
     shared_libs: [
         "libbase",
-        "libbase",
     ],
     target: {
         host: {
