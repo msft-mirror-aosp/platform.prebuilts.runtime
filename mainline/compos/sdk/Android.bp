@@ -1,0 +1,71 @@
+// This is auto-generated. DO NOT EDIT.
+
+package {
+    // A default list here prevents the license LSC from adding its own list which would
+    // be unnecessary as every module in the sdk already has its own licenses property.
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+apex_contributions_defaults {
+    name: "compos-module-sdk.contributions",
+    contents: ["prebuilt_libcom_android_compos_ffi_cpp_wrapper"],
+}
+
+license {
+    name: "compos-module-sdk_Android-Apache-2.0",
+    visibility: ["//visibility:private"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["licenses/build/soong/licenses/LICENSE"],
+}
+
+cc_prebuilt_library_static {
+    name: "libcom_android_compos_ffi_cpp_wrapper",
+    prefer: false,
+    visibility: ["//visibility:public"],
+    apex_available: [
+        "com.android.art",
+        "com.android.art.debug",
+    ],
+    licenses: ["compos-module-sdk_Android-Apache-2.0"],
+    host_supported: true,
+    compile_multilib: "both",
+    shared_libs: ["libbase"],
+    export_include_dirs: [
+        "common_os/include/packages/modules/Virtualization/libs/libcompos_common/external/cpp_wrapper/include",
+        "common_os/include/packages/modules/Virtualization/libs/libcompos_common/external/include",
+    ],
+    target: {
+        host: {
+            enabled: false,
+        },
+        android_arm64: {
+            srcs: ["android/arm64/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
+        android: {
+            compile_multilib: "both",
+        },
+        android_arm: {
+            srcs: ["android/arm/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
+        android_x86_64: {
+            srcs: ["android/x86_64/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
+        android_x86: {
+            srcs: ["android/x86/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
+        linux_glibc: {
+            compile_multilib: "both",
+        },
+        linux_glibc_x86_64: {
+            enabled: true,
+            srcs: ["linux_glibc/x86_64/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
+        linux_glibc_x86: {
+            enabled: true,
+            srcs: ["linux_glibc/x86/lib/libcom_android_compos_ffi_cpp_wrapper.a"],
+        },
+    },
+}

@@ -13,6 +13,7 @@ To update:
 
     ```
     declare -a locations=(
+      "frameworks/base/android.app.privatecompute.flags-aconfig-java-export",
       "frameworks/base/android.content.pm.flags-aconfig-java-export"
       "frameworks/base/android.os.flags-aconfig-java-export"
     )
