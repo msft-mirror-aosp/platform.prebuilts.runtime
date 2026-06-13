@@ -8,7 +8,7 @@
 #define _LINUX_FUSE_H
 #include <stdint.h>
 #define FUSE_KERNEL_VERSION 7
-#define FUSE_KERNEL_MINOR_VERSION 42
+#define FUSE_KERNEL_MINOR_VERSION 45
 #define FUSE_ROOT_ID 1
 struct fuse_attr {
   uint64_t ino;
@@ -137,6 +137,7 @@ struct fuse_file_lock {
 #define FUSE_DIRECT_IO_RELAX FUSE_DIRECT_IO_ALLOW_MMAP
 #define FUSE_ALLOW_IDMAP (1ULL << 40)
 #define FUSE_OVER_IO_URING (1ULL << 41)
+#define FUSE_REQUEST_TIMEOUT (1ULL << 42)
 #define CUSE_UNRESTRICTED_IOCTL (1 << 0)
 #define FUSE_RELEASE_FLUSH (1 << 0)
 #define FUSE_RELEASE_FLOCK_UNLOCK (1 << 1)
@@ -216,6 +217,7 @@ enum fuse_opcode {
   FUSE_SYNCFS = 50,
   FUSE_TMPFILE = 51,
   FUSE_STATX = 52,
+  FUSE_COPY_FILE_RANGE_64 = 53,
   FUSE_CANONICAL_PATH = 2016,
   CUSE_INIT = 4096,
   CUSE_INIT_BSWAP_RESERVED = 1048576,
@@ -229,7 +231,8 @@ enum fuse_notify_code {
   FUSE_NOTIFY_RETRIEVE = 5,
   FUSE_NOTIFY_DELETE = 6,
   FUSE_NOTIFY_RESEND = 7,
-  FUSE_NOTIFY_CODE_MAX,
+  FUSE_NOTIFY_INC_EPOCH = 8,
+  FUSE_NOTIFY_PRUNE = 9,
 };
 #define FUSE_MIN_READ_BUFFER 8192
 #define FUSE_COMPAT_ENTRY_OUT_SIZE 120
@@ -430,7 +433,8 @@ struct fuse_init_out {
   uint16_t map_alignment;
   uint32_t flags2;
   uint32_t max_stack_depth;
-  uint32_t unused[6];
+  uint16_t request_timeout;
+  uint16_t unused[11];
 };
 #define CUSE_INIT_INFO_MAX 4096
 struct cuse_init_in {
@@ -571,6 +575,11 @@ struct fuse_notify_retrieve_in {
   uint64_t dummy3;
   uint64_t dummy4;
 };
+struct fuse_notify_prune_out {
+  uint32_t count;
+  uint32_t padding;
+  uint64_t spare;
+};
 struct fuse_backing_map {
   int32_t fd;
   uint32_t flags;
@@ -580,6 +589,7 @@ struct fuse_backing_map {
 #define FUSE_DEV_IOC_CLONE _IOR(FUSE_DEV_IOC_MAGIC, 0, uint32_t)
 #define FUSE_DEV_IOC_BACKING_OPEN _IOW(FUSE_DEV_IOC_MAGIC, 1, struct fuse_backing_map)
 #define FUSE_DEV_IOC_BACKING_CLOSE _IOW(FUSE_DEV_IOC_MAGIC, 2, uint32_t)
+#define FUSE_DEV_IOC_SYNC_INIT _IO(FUSE_DEV_IOC_MAGIC, 3)
 struct fuse_lseek_in {
   uint64_t fh;
   uint64_t offset;
@@ -597,6 +607,9 @@ struct fuse_copy_file_range_in {
   uint64_t off_out;
   uint64_t len;
   uint64_t flags;
+};
+struct fuse_copy_file_range_out {
+  uint64_t bytes_copied;
 };
 #define FUSE_SETUPMAPPING_FLAG_WRITE (1ull << 0)
 #define FUSE_SETUPMAPPING_FLAG_READ (1ull << 1)

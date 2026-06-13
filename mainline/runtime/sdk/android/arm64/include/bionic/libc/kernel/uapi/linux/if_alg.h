@@ -4,8 +4,8 @@
  * See https://android.googlesource.com/platform/bionic/+/master/libc/kernel/
  * for more information.
  */
-#ifndef _LINUX_IF_ALG_H
-#define _LINUX_IF_ALG_H
+#ifndef _UAPI_LINUX_IF_ALG_H
+#define _UAPI_LINUX_IF_ALG_H
 #include <linux/types.h>
 struct sockaddr_alg {
   __u16 salg_family;
@@ -23,7 +23,7 @@ struct sockaddr_alg_new {
 };
 struct af_alg_iv {
   __u32 ivlen;
-  __u8 iv[];
+  __u8 iv[] __counted_by(ivlen);
 };
 #define ALG_SET_KEY 1
 #define ALG_SET_IV 2
