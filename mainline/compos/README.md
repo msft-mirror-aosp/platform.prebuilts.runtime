@@ -8,11 +8,11 @@ First set a lunch target to an ARM device then
 
 ```
 COMPOS_SDK_DIR=${ANDROID_BUILD_TOP}/prebuilts/runtime/mainline/compos/sdk
-TARGETS="aosp_x86_64-trunk_staging-userdebug aosp_arm64-trunk_staging-userdebug"
+TARGETS="aosp_x86_64-trunk_staging-userdebug aosp_arm64-trunk_staging-userdebug aosp_riscv64-trunk_staging-userdebug"
 for TARGET in $TARGETS;do
     lunch "$TARGET"
     m compos-module-sdk
-    unzip -x "Android.bp" -o ${ANDROID_BUILD_TOP}/out/soong/mainline-sdks/compos-module-sdk-current.zip -d ${COMPOS_SDK_DIR}
+    unzip -o ${ANDROID_BUILD_TOP}/out/soong/mainline-sdks/compos-module-sdk-current.zip -d ${COMPOS_SDK_DIR} -x "Android.bp"
 done
 ```
 
@@ -33,13 +33,13 @@ Now carefully resolve the differences. Building for the x86 target generally rem
 can mess up the compile_multilib property. After resolving, discard the uncommited changes to Android.bp and `git add` the
 new directories for x86 and x86_64.
 
-Commit the patch and proceed to do the same thing for the ARM architectures
+Commit the patch and proceed to do the same thing for the ARM and RISC-V architectures
 ```
 lunch aosp_arm64-trunk_staging-userdebug
 m compos-module-sdk
 unzip -o ${ANDROID_BUILD_TOP}/out/soong/mainline-sdks/compos-module-sdk-current.zip -d ${COMPOS_SDK_DIR}
 git add -p Android.bp
 ```
-After patching in the relevant changes, add the arm and arm64 library directories and amend the existing commit.
+After patching in the relevant changes, add the arm, arm64 and riscv64 library directories and amend the existing commit.
 
 Your change is now ready to `repo upload`.
