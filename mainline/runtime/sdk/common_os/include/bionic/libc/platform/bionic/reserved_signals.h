@@ -82,7 +82,7 @@ static inline __always_inline sigset64_t filter_reserved_signals(sigset64_t sigs
   int (*unblock)(sigset64_t*, int);
   switch (how) {
     case SIG_BLOCK:
-      [[fallthrough]];
+      __BIONIC_FALLTHROUGH;
     case SIG_SETMASK:
       block = sigaddset64;
       unblock = sigdelset64;

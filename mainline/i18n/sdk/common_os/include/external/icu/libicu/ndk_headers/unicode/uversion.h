@@ -17,8 +17,6 @@
 */
 
 /**
- * @addtogroup icu4c ICU4C
- * @{
  * \file
  * \brief C API: API for accessing ICU version numbers. 
  */
@@ -35,28 +33,28 @@
 #include "unicode/uvernum.h"
 
 /** Maximum length of the copyright string.
- *  \xrefitem stable "Stable" "Stable List" ICU 2.4
+ *  @stable ICU 2.4
  */
 #define U_COPYRIGHT_STRING_LENGTH  128
 
 /** An ICU version consists of up to 4 numbers from 0..255.
- *  \xrefitem stable "Stable" "Stable List" ICU 2.4
+ *  @stable ICU 2.4
  */
 #define U_MAX_VERSION_LENGTH 4
 
 /** In a string, ICU version fields are delimited by dots.
- *  \xrefitem stable "Stable" "Stable List" ICU 2.4
+ *  @stable ICU 2.4
  */
 #define U_VERSION_DELIMITER '.'
 
 /** The maximum length of an ICU version string.
- *  \xrefitem stable "Stable" "Stable List" ICU 2.4
+ *  @stable ICU 2.4
  */
 #define U_MAX_VERSION_STRING_LENGTH 20
 
 /** The binary form of a version on ICU APIs is an array of 4 uint8_t.
  *  To compare two versions, use memcmp(v1,v2,sizeof(UVersionInfo)).
- *  \xrefitem stable "Stable" "Stable List" ICU 2.4
+ *  @stable ICU 2.4
  */
 typedef uint8_t UVersionInfo[U_MAX_VERSION_LENGTH];
 
@@ -72,7 +70,7 @@ typedef uint8_t UVersionInfo[U_MAX_VERSION_LENGTH];
  * This is used to begin a declaration of a public ICU C++ API within
  * versioned-ICU-namespace block.
  *
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 
 /**
@@ -80,14 +78,14 @@ typedef uint8_t UVersionInfo[U_MAX_VERSION_LENGTH];
  * This is used to end a declaration of a public ICU C++ API.
  * It ends the versioned-ICU-namespace block begun by U_NAMESPACE_BEGIN.
  *
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 
 /**
  * \def U_NAMESPACE_USE
  * This is used to specify that the rest of the code uses the
  * public ICU C++ API namespace.
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 
 /**
@@ -97,7 +95,7 @@ typedef uint8_t UVersionInfo[U_MAX_VERSION_LENGTH];
  *
  * This macro is unnecessary since ICU 49 requires namespace support.
  * You can just use "icu::" instead.
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 
 #   if U_DISABLE_RENAMING
@@ -126,64 +124,6 @@ typedef uint8_t UVersionInfo[U_MAX_VERSION_LENGTH];
 #   if U_USING_ICU_NAMESPACE
         U_NAMESPACE_USE
 #   endif
-
-/**
- * \def U_HEADER_NESTED_NAMESPACE
- * Nested namespace used inside U_ICU_NAMESPACE for header-only APIs.
- * Different when used inside ICU to prevent public use of internal instantiations:
- * "header" when compiling calling code; "internal" when compiling ICU library code.
- *
- * When compiling for Windows, where DLL exports of APIs are explicit,
- * this is always "header". Header-only types are not marked for export,
- * which on Windows already avoids callers linking with library instantiations.
- *
- * \xrefitem stable "Stable" "Stable List" ICU 76
- * @see U_HEADER_ONLY_NAMESPACE
- */
-
-/**
- * \def U_HEADER_ONLY_NAMESPACE
- * Namespace used for header-only APIs.
- * Different when used inside ICU to prevent public use of internal instantiations.
- * "U_ICU_NAMESPACE::header" or "U_ICU_NAMESPACE::internal",
- * see U_HEADER_NESTED_NAMESPACE for details.
- *
- * \xrefitem stable "Stable" "Stable List" ICU 76
- */
-
-#ifndef U_FORCE_HIDE_DRAFT_API
-/**
- * \def U_ICU_NAMESPACE_OR_INTERNAL
- * Namespace used for header-only APIs that used to be regular C++ APIs.
- * Different when used inside ICU to prevent public use of internal instantiations.
- * Similar to U_HEADER_ONLY_NAMESPACE, but the public definition is the same as U_ICU_NAMESPACE.
- * "U_ICU_NAMESPACE" or "U_ICU_NAMESPACE::internal".
- *
- * \xrefitem draft "Draft" "Draft List" This API may be changed in the future versions and was introduced in ICU 77
- */
-#endif  // U_FORCE_HIDE_DRAFT_API
-
-// The first test is the same as for defining U_EXPORT for Windows.
-#if defined(_MSC_VER) || (UPRV_HAS_DECLSPEC_ATTRIBUTE(__dllexport__) && \
-                          UPRV_HAS_DECLSPEC_ATTRIBUTE(__dllimport__))
-#   define U_HEADER_NESTED_NAMESPACE header
-#   define U_ICU_NAMESPACE_OR_INTERNAL U_ICU_NAMESPACE
-#elif defined(U_COMBINED_IMPLEMENTATION) || defined(U_COMMON_IMPLEMENTATION) || \
-        defined(U_I18N_IMPLEMENTATION) || defined(U_IO_IMPLEMENTATION) || \
-        defined(U_LAYOUTEX_IMPLEMENTATION) || defined(U_TOOLUTIL_IMPLEMENTATION)
-#   define U_HEADER_NESTED_NAMESPACE internal
-#   define U_ICU_NAMESPACE_OR_INTERNAL U_ICU_NAMESPACE::internal
-    namespace U_ICU_NAMESPACE_OR_INTERNAL {}
-    using namespace U_ICU_NAMESPACE_OR_INTERNAL;
-#else
-#   define U_HEADER_NESTED_NAMESPACE header
-#   define U_ICU_NAMESPACE_OR_INTERNAL U_ICU_NAMESPACE
-#endif
-
-#define U_HEADER_ONLY_NAMESPACE U_ICU_NAMESPACE::U_HEADER_NESTED_NAMESPACE
-
-namespace U_HEADER_ONLY_NAMESPACE {}
-
 #endif /* __cplusplus */
 
 /*===========================================================================*/
@@ -205,7 +145,7 @@ namespace U_HEADER_ONLY_NAMESPACE {}
  *                      a string corresponding to the numeric version
  *                      information in versionArray.
  *                      The buffer size must be at least U_MAX_VERSION_STRING_LENGTH.
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 U_CAPI void U_EXPORT2
 u_versionToString(const UVersionInfo versionArray, char *versionString) __INTRODUCED_IN(31);
@@ -218,12 +158,10 @@ u_versionToString(const UVersionInfo versionArray, char *versionString) __INTROD
  * Definition of this function lives in putil.c
  *
  * @param versionArray the version # information, the result will be filled in
- * \xrefitem stable "Stable" "Stable List" ICU 2.0
+ * @stable ICU 2.0
  */
 U_CAPI void U_EXPORT2
 u_getVersion(UVersionInfo versionArray) __INTRODUCED_IN(31);
 
 
 #endif
-
-/** @} */ // addtogroup

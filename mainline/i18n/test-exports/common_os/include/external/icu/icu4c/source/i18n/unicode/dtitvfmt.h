@@ -68,13 +68,13 @@ class U_I18N_API FormattedDateInterval : public UMemory, public FormattedValue {
      * Move constructor: Leaves the source FormattedDateInterval in an undefined state.
      * @stable ICU 64
      */
-    FormattedDateInterval(FormattedDateInterval&& src) noexcept;
+    FormattedDateInterval(FormattedDateInterval&& src) U_NOEXCEPT;
 
     /**
      * Destruct an instance of FormattedDateInterval.
      * @stable ICU 64
      */
-    virtual ~FormattedDateInterval() override;
+    virtual ~FormattedDateInterval() U_OVERRIDE;
 
     /** Copying not supported; use move constructor instead. */
     FormattedDateInterval(const FormattedDateInterval&) = delete;
@@ -86,19 +86,19 @@ class U_I18N_API FormattedDateInterval : public UMemory, public FormattedValue {
      * Move assignment: Leaves the source FormattedDateInterval in an undefined state.
      * @stable ICU 64
      */
-    FormattedDateInterval& operator=(FormattedDateInterval&& src) noexcept;
+    FormattedDateInterval& operator=(FormattedDateInterval&& src) U_NOEXCEPT;
 
     /** @copydoc FormattedValue::toString() */
-    UnicodeString toString(UErrorCode& status) const override;
+    UnicodeString toString(UErrorCode& status) const U_OVERRIDE;
 
     /** @copydoc FormattedValue::toTempString() */
-    UnicodeString toTempString(UErrorCode& status) const override;
+    UnicodeString toTempString(UErrorCode& status) const U_OVERRIDE;
 
     /** @copydoc FormattedValue::appendTo() */
-    Appendable &appendTo(Appendable& appendable, UErrorCode& status) const override;
+    Appendable &appendTo(Appendable& appendable, UErrorCode& status) const U_OVERRIDE;
 
     /** @copydoc FormattedValue::nextPosition() */
-    UBool nextPosition(ConstrainedFieldPosition& cfpos, UErrorCode& status) const override;
+    UBool nextPosition(ConstrainedFieldPosition& cfpos, UErrorCode& status) const U_OVERRIDE;
 
   private:
     FormattedDateIntervalData *fData;
@@ -297,7 +297,7 @@ class U_I18N_API FormattedDateInterval : public UMemory, public FormattedValue {
  * \endcode
  * </pre>
  */
-class U_I18N_API_CLASS DateIntervalFormat : public Format {
+class U_I18N_API DateIntervalFormat : public Format {
 public:
 
     /**
@@ -313,8 +313,9 @@ public:
      * @return          a date time interval formatter which the caller owns.
      * @stable ICU 4.0
      */
-    U_I18N_API static DateIntervalFormat* createInstance(const UnicodeString& skeleton,
-                                                         UErrorCode& status);
+    static DateIntervalFormat* U_EXPORT2 createInstance(
+                                               const UnicodeString& skeleton,
+                                               UErrorCode& status);
 
     /**
      * Construct a DateIntervalFormat from skeleton and a given locale.
@@ -343,11 +344,17 @@ public:
      * @param status    output param set to success/failure code on exit
      * @return          a date time interval formatter which the caller owns.
      * @stable ICU 4.0
+	 * <p>
+	 * <h4>Sample code</h4>
+	 * \snippet samples/dtitvfmtsample/dtitvfmtsample.cpp dtitvfmtPreDefined1
+	 * \snippet samples/dtitvfmtsample/dtitvfmtsample.cpp dtitvfmtPreDefined
+	 * <p>
      */
 
-    U_I18N_API static DateIntervalFormat* createInstance(const UnicodeString& skeleton,
-                                                         const Locale& locale,
-                                                         UErrorCode& status);
+    static DateIntervalFormat* U_EXPORT2 createInstance(
+                                               const UnicodeString& skeleton,
+                                               const Locale& locale,
+                                               UErrorCode& status);
 
     /**
      * Construct a DateIntervalFormat from skeleton
@@ -364,9 +371,10 @@ public:
      * @return          a date time interval formatter which the caller owns.
      * @stable ICU 4.0
      */
-    U_I18N_API static DateIntervalFormat* createInstance(const UnicodeString& skeleton,
-                                                         const DateIntervalInfo& dtitvinf,
-                                                         UErrorCode& status);
+    static DateIntervalFormat* U_EXPORT2 createInstance(
+                                              const UnicodeString& skeleton,
+                                              const DateIntervalInfo& dtitvinf,
+                                              UErrorCode& status);
 
     /**
      * Construct a DateIntervalFormat from skeleton
@@ -402,17 +410,23 @@ public:
      * @param status    output param set to success/failure code on exit
      * @return          a date time interval formatter which the caller owns.
      * @stable ICU 4.0
+	 * <p>
+	 * <h4>Sample code</h4>
+	 * \snippet samples/dtitvfmtsample/dtitvfmtsample.cpp dtitvfmtPreDefined1
+	 * \snippet samples/dtitvfmtsample/dtitvfmtsample.cpp dtitvfmtCustomized
+	 * <p>
      */
-    U_I18N_API static DateIntervalFormat* createInstance(const UnicodeString& skeleton,
-                                                         const Locale& locale,
-                                                         const DateIntervalInfo& dtitvinf,
-                                                         UErrorCode& status);
+    static DateIntervalFormat* U_EXPORT2 createInstance(
+                                              const UnicodeString& skeleton,
+                                              const Locale& locale,
+                                              const DateIntervalInfo& dtitvinf,
+                                              UErrorCode& status);
 
     /**
      * Destructor.
      * @stable ICU 4.0
      */
-    U_I18N_API virtual ~DateIntervalFormat();
+    virtual ~DateIntervalFormat();
 
     /**
      * Clone this Format object polymorphically. The caller owns the result and
@@ -420,7 +434,7 @@ public:
      * @return    A copy of the object.
      * @stable ICU 4.0
      */
-    U_I18N_API virtual DateIntervalFormat* clone() const override;
+    virtual DateIntervalFormat* clone() const;
 
     /**
      * Return true if the given Format objects are semantically equal. Objects
@@ -429,7 +443,7 @@ public:
      * @return         true if the given Format objects are semantically equal.
      * @stable ICU 4.0
      */
-    U_I18N_API virtual bool operator==(const Format& other) const override;
+    virtual UBool operator==(const Format& other) const;
 
     /**
      * Return true if the given Format objects are not semantically equal.
@@ -438,7 +452,8 @@ public:
      * @return      true if the given Format objects are not semantically equal.
      * @stable ICU 4.0
      */
-    U_I18N_API bool operator!=(const Format& other) const;
+    UBool operator!=(const Format& other) const;
+
 
     using Format::format;
 
@@ -461,10 +476,12 @@ public:
      * @return                  Reference to 'appendTo' parameter.
      * @stable ICU 4.0
      */
-    U_I18N_API virtual UnicodeString& format(const Formattable& obj,
-                                             UnicodeString& appendTo,
-                                             FieldPosition& fieldPosition,
-                                             UErrorCode& status) const override;
+    virtual UnicodeString& format(const Formattable& obj,
+                                  UnicodeString& appendTo,
+                                  FieldPosition& fieldPosition,
+                                  UErrorCode& status) const ;
+
+
 
     /**
      * Format a DateInterval to produce a string.
@@ -481,10 +498,10 @@ public:
      * @return                  Reference to 'appendTo' parameter.
      * @stable ICU 4.0
      */
-    U_I18N_API UnicodeString& format(const DateInterval* dtInterval,
-                                     UnicodeString& appendTo,
-                                     FieldPosition& fieldPosition,
-                                     UErrorCode& status) const;
+    UnicodeString& format(const DateInterval* dtInterval,
+                          UnicodeString& appendTo,
+                          FieldPosition& fieldPosition,
+                          UErrorCode& status) const ;
 
     /**
      * Format a DateInterval to produce a FormattedDateInterval.
@@ -496,8 +513,9 @@ public:
      * @return                  A FormattedDateInterval containing the format result.
      * @stable ICU 64
      */
-    U_I18N_API FormattedDateInterval formatToValue(const DateInterval& dtInterval,
-                                                   UErrorCode& status) const;
+    FormattedDateInterval formatToValue(
+        const DateInterval& dtInterval,
+        UErrorCode& status) const;
 
     /**
      * Format 2 Calendars to produce a string.
@@ -522,11 +540,11 @@ public:
      * @return                  Reference to 'appendTo' parameter.
      * @stable ICU 4.0
      */
-    U_I18N_API UnicodeString& format(Calendar& fromCalendar,
-                                     Calendar& toCalendar,
-                                     UnicodeString& appendTo,
-                                     FieldPosition& fieldPosition,
-                                     UErrorCode& status) const;
+    UnicodeString& format(Calendar& fromCalendar,
+                          Calendar& toCalendar,
+                          UnicodeString& appendTo,
+                          FieldPosition& fieldPosition,
+                          UErrorCode& status) const ;
 
     /**
      * Format 2 Calendars to produce a FormattedDateInterval.
@@ -544,9 +562,10 @@ public:
      * @return                  A FormattedDateInterval containing the format result.
      * @stable ICU 64
      */
-    U_I18N_API FormattedDateInterval formatToValue(Calendar& fromCalendar,
-                                                   Calendar& toCalendar,
-                                                   UErrorCode& status) const;
+    FormattedDateInterval formatToValue(
+        Calendar& fromCalendar,
+        Calendar& toCalendar,
+        UErrorCode& status) const;
 
     /**
      * Date interval parsing is not supported. Please do not use.
@@ -569,14 +588,15 @@ public:
      *                  If parse fails, return contents are undefined.
      * @param parse_pos The position to start parsing at. Since no parsing
      *                  is supported, upon return this param is unchanged.
-     * @return          A newly created Formattable* object, or nullptr
+     * @return          A newly created Formattable* object, or NULL
      *                  on failure.  The caller owns this and should
      *                  delete it when done.
      * @internal ICU 4.0
      */
-    U_I18N_API virtual void parseObject(const UnicodeString& source,
-                                        Formattable& result,
-                                        ParsePosition& parse_pos) const override;
+    virtual void parseObject(const UnicodeString& source,
+                             Formattable& result,
+                             ParsePosition& parse_pos) const;
+
 
     /**
      * Gets the date time interval patterns.
@@ -584,7 +604,8 @@ public:
      * this date interval formatter.
      * @stable ICU 4.0
      */
-    U_I18N_API const DateIntervalInfo* getDateIntervalInfo() const;
+    const DateIntervalInfo* getDateIntervalInfo(void) const;
+
 
     /**
      * Set the date time interval patterns.
@@ -592,7 +613,9 @@ public:
      * @param status          output param set to success/failure code on exit
      * @stable ICU 4.0
      */
-    U_I18N_API void setDateIntervalInfo(const DateIntervalInfo& newIntervalPatterns, UErrorCode& status);
+    void setDateIntervalInfo(const DateIntervalInfo& newIntervalPatterns,
+                             UErrorCode& status);
+
 
     /**
      * Gets the date formatter. The DateIntervalFormat instance continues to own
@@ -605,14 +628,14 @@ public:
      * @return the date formatter associated with this date interval formatter.
      * @stable ICU 4.0
      */
-    U_I18N_API const DateFormat* getDateFormat() const;
+    const DateFormat* getDateFormat(void) const;
 
     /**
      * Returns a reference to the TimeZone used by this DateIntervalFormat's calendar.
      * @return the time zone associated with the calendar of DateIntervalFormat.
      * @stable ICU 4.8
      */
-    U_I18N_API virtual const TimeZone& getTimeZone() const;
+    virtual const TimeZone& getTimeZone(void) const;
 
     /**
      * Sets the time zone for the calendar used by this DateIntervalFormat object. The
@@ -620,15 +643,16 @@ public:
      * @param zoneToAdopt the TimeZone to be adopted.
      * @stable ICU 4.8
      */
-    U_I18N_API virtual void adoptTimeZone(TimeZone* zoneToAdopt);
+    virtual void adoptTimeZone(TimeZone* zoneToAdopt);
 
     /**
      * Sets the time zone for the calendar used by this DateIntervalFormat object.
      * @param zone the new time zone.
      * @stable ICU 4.8
      */
-    U_I18N_API virtual void setTimeZone(const TimeZone& zone);
+    virtual void setTimeZone(const TimeZone& zone);
 
+#ifndef U_FORCE_HIDE_DRAFT_API
     /**
      * Set a particular UDisplayContext value in the formatter, such as
      * UDISPCTX_CAPITALIZATION_FOR_STANDALONE. This causes the formatted
@@ -639,9 +663,9 @@ public:
      * @param status Input/output status. If at entry this indicates a failure
      *               status, the function will do nothing; otherwise this will be
      *               updated with any new status from the function.
-     * @stable ICU 68
+     * @draft ICU 68
      */
-    U_I18N_API virtual void setContext(UDisplayContext value, UErrorCode& status);
+    virtual void setContext(UDisplayContext value, UErrorCode& status);
 
     /**
      * Get the formatter's UDisplayContext value for the specified UDisplayContextType,
@@ -651,9 +675,10 @@ public:
      *               status, the function will do nothing; otherwise this will be
      *               updated with any new status from the function.
      * @return The UDisplayContextValue for the specified type.
-     * @stable ICU 68
+     * @draft ICU 68
      */
-    U_I18N_API virtual UDisplayContext getContext(UDisplayContextType type, UErrorCode& status) const;
+    virtual UDisplayContext getContext(UDisplayContextType type, UErrorCode& status) const;
+#endif  // U_FORCE_HIDE_DRAFT_API
 
     /**
      * Return the class ID for this class. This is useful only for comparing to
@@ -666,7 +691,7 @@ public:
      * @return          The class ID for all objects of this class.
      * @stable ICU 4.0
      */
-    U_I18N_API static UClassID getStaticClassID();
+    static UClassID U_EXPORT2 getStaticClassID(void);
 
     /**
      * Returns a unique class ID POLYMORPHICALLY. Pure virtual override. This
@@ -679,7 +704,7 @@ public:
      *                  other classes have different class IDs.
      * @stable ICU 4.0
      */
-    U_I18N_API virtual UClassID getDynamicClassID() const override;
+    virtual UClassID getDynamicClassID(void) const;
 
 protected:
 
@@ -717,7 +742,7 @@ private:
          * Whether the first date in interval pattern is later date or not.
          * Fallback format set the default ordering.
          * And for a particular interval pattern, the order can be
-         * overridden by prefixing the interval pattern with "latestFirst:" or
+         * overriden by prefixing the interval pattern with "latestFirst:" or
          * "earliestFirst:"
          * For example, given 2 date, Jan 10, 2007 to Feb 10, 2007.
          * if the fallback format is "{0} - {1}",
@@ -732,6 +757,7 @@ private:
 
     /**
      * default constructor
+     * @internal (private)
      */
     DateIntervalFormat();
 
@@ -769,10 +795,10 @@ private:
      * @param status    Output param set to success/failure code.
      * @return          a date time interval formatter which the caller owns.
      */
-    U_I18N_API static DateIntervalFormat* create(const Locale& locale,
-                                                 DateIntervalInfo* dtitvinf,
-                                                 const UnicodeString* skeleton,
-                                                 UErrorCode& status);
+    static DateIntervalFormat* U_EXPORT2 create(const Locale& locale,
+                                                DateIntervalInfo* dtitvinf,
+                                                const UnicodeString* skeleton,
+                                                UErrorCode& status);
 
     /**
      *  Below are for generating interval patterns local to the formatter
@@ -807,6 +833,7 @@ private:
      * @param fphandler         See formatImpl for more information.
      * @param status            output param set to success/failure code on exit
      * @return                  Reference to 'appendTo' parameter.
+     * @internal (private)
      */
     UnicodeString& fallbackFormat(Calendar& fromCalendar,
                                   Calendar& toCalendar,
@@ -906,11 +933,13 @@ private:
      *                                skeleton.
      *
      */
-    U_I18N_API static void getDateTimeSkeleton(const UnicodeString& skeleton,
-                                               UnicodeString& date,
-                                               UnicodeString& normalizedDate,
-                                               UnicodeString& time,
-                                               UnicodeString& normalizedTime);
+    static void  U_EXPORT2 getDateTimeSkeleton(const UnicodeString& skeleton,
+                                    UnicodeString& date,
+                                    UnicodeString& normalizedDate,
+                                    UnicodeString& time,
+                                    UnicodeString& normalizedTime);
+
+
 
     /**
      * Generate date or time interval pattern from resource,
@@ -968,8 +997,8 @@ private:
                              const UnicodeString* skeleton,
                              const UnicodeString* bestSkeleton,
                              int8_t differenceInfo,
-                             UnicodeString* extendedSkeleton = nullptr,
-                             UnicodeString* extendedBestSkeleton = nullptr);
+                             UnicodeString* extendedSkeleton = NULL,
+                             UnicodeString* extendedBestSkeleton = NULL);
 
     /**
      * Adjust field width in best match interval pattern to match
@@ -1000,12 +1029,13 @@ private:
      * @param suppressDayPeriodField if true, remove the day period field from the pattern, if there is one
      * @param adjustedIntervalPattern  adjusted interval pattern
      */
-    U_I18N_API static void adjustFieldWidth(const UnicodeString& inputSkeleton,
-                                            const UnicodeString& bestMatchSkeleton,
-                                            const UnicodeString& bestMatchIntervalPattern,
-                                            int8_t differenceInfo,
-                                            UBool suppressDayPeriodField,
-                                            UnicodeString& adjustedIntervalPattern);
+    static void U_EXPORT2 adjustFieldWidth(
+                            const UnicodeString& inputSkeleton,
+                            const UnicodeString& bestMatchSkeleton,
+                            const UnicodeString& bestMatchIntervalPattern,
+                            int8_t differenceInfo,
+                            UBool suppressDayPeriodField,
+                            UnicodeString& adjustedIntervalPattern);
 
     /**
      * Does the same thing as UnicodeString::findAndReplace(), except that it won't perform
@@ -1014,9 +1044,9 @@ private:
      * @param strToReplace The string to search for and replace in the target string.
      * @param strToReplaceWith The string to substitute in wherever `stringToReplace` was found.
      */
-    U_I18N_API static void findReplaceInPattern(UnicodeString& targetString,
-                                                const UnicodeString& strToReplace,
-                                                const UnicodeString& strToReplaceWith);
+    static void U_EXPORT2 findReplaceInPattern(UnicodeString& targetString,
+                                               const UnicodeString& strToReplace,
+                                               const UnicodeString& strToReplaceWith);
 
     /**
      * Concat a single date pattern with a time interval pattern,
@@ -1040,15 +1070,17 @@ private:
      * @param skeleton   given skeleton on which to check the calendar field
      * @return           true if field present in a skeleton.
      */
-    U_I18N_API static UBool fieldExistsInSkeleton(UCalendarDateFields field,
-                                                  const UnicodeString& skeleton);
+    static UBool U_EXPORT2 fieldExistsInSkeleton(UCalendarDateFields field,
+                                                 const UnicodeString& skeleton);
+
 
     /**
      * Split interval patterns into 2 part.
      * @param intervalPattern  interval pattern
      * @return the index in interval pattern which split the pattern into 2 part
      */
-    U_I18N_API static int32_t splitPatternInto2Part(const UnicodeString& intervalPattern);
+    static int32_t  U_EXPORT2 splitPatternInto2Part(const UnicodeString& intervalPattern);
+
 
     /**
      * Break interval patterns as 2 part and save them into pattern info.
@@ -1107,6 +1139,7 @@ private:
      *                          Caller needs to make sure it is SUCCESS
      *                          at the function entrance
      * @return                  Reference to 'appendTo' parameter.
+     * @internal (private)
      */
     UnicodeString& formatImpl(Calendar& fromCalendar,
                               Calendar& toCalendar,
@@ -1166,7 +1199,7 @@ private:
     UDisplayContext fCapitalizationContext;
 };
 
-inline bool
+inline UBool
 DateIntervalFormat::operator!=(const Format& other) const  {
     return !operator==(other);
 }

@@ -6,20 +6,16 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-apex_contributions_defaults {
-    name: "i18n-module-test-exports.contributions",
-    contents: [
-        "prebuilt_core-icu4j-for-host",
-        "prebuilt_libicui18n",
-        "prebuilt_libicuuc",
-        "prebuilt_libicu_jni",
-    ],
-}
-
 java_import {
     name: "core-icu4j-for-host",
     prefer: false,
-    visibility: ["//visibility:public"],
+    visibility: [
+        "//art/build",
+        "//external/icu/android_icu4j",
+        "//external/robolectric-shadows",
+        "//frameworks/layoutlib",
+        "//packages/modules/RuntimeI18n/apex",
+    ],
     apex_available: ["//apex_available:platform"],
     licenses: ["i18n-module-test-exports_external_icu_license"],
     jars: ["java/core-icu4j-for-host.jar"],
@@ -59,10 +55,10 @@ license {
         "SPDX-license-identifier-ICU",
         "SPDX-license-identifier-ISC",
         "SPDX-license-identifier-MIT",
-        "SPDX-license-identifier-Unicode-3.0",
+        "SPDX-license-identifier-Unicode-DFS",
         "legacy_unencumbered",
     ],
-    license_text: ["licenses/external/icu/LICENSE"],
+    license_text: ["licenses/external/icu/NOTICE"],
 }
 
 cc_prebuilt_library_shared {
@@ -87,6 +83,9 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libicui18n.so"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libicui18n.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libicui18n.so"],
@@ -116,9 +115,6 @@ cc_prebuilt_library_shared {
             srcs: ["linux_glibc/x86/lib/libicui18n-host.so"],
         },
     },
-    strip: {
-        none: true,
-    },
 }
 
 cc_prebuilt_library_shared {
@@ -146,6 +142,9 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libicuuc.so"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libicuuc.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libicuuc.so"],
@@ -185,15 +184,17 @@ cc_prebuilt_library_shared {
             srcs: ["linux_glibc/x86/lib/libicuuc-host.so"],
         },
     },
-    strip: {
-        none: true,
-    },
 }
 
 cc_prebuilt_library_shared {
     name: "libicu_jni",
     prefer: false,
-    visibility: ["//visibility:public"],
+    visibility: [
+        "//external/icu/android_icu4j/libcore_bridge/src/native",
+        "//packages/modules/RuntimeI18n/apex",
+        "//art/tools/ahat",
+        "//art/test",
+    ],
     apex_available: ["com.android.i18n"],
     licenses: ["i18n-module-test-exports_external_icu_license"],
     host_supported: true,
@@ -213,6 +214,9 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libicu_jni.so"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libicu_jni.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libicu_jni.so"],
@@ -241,8 +245,5 @@ cc_prebuilt_library_shared {
             enabled: true,
             srcs: ["linux_glibc/x86/lib/libicu_jni.so"],
         },
-    },
-    strip: {
-        none: true,
     },
 }

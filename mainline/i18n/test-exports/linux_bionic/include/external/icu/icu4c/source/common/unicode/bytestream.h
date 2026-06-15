@@ -41,8 +41,6 @@
 
 #if U_SHOW_CPLUSPLUS_API
 
-#include <type_traits>
-
 #include "unicode/uobject.h"
 #include "unicode/std_string.h"
 
@@ -73,6 +71,7 @@ public:
    */
   virtual void Append(const char* bytes, int32_t n) = 0;
 
+#ifndef U_HIDE_DRAFT_API
   /**
    * Appends n bytes to this. Same as Append().
    * Call AppendU8() with u8"string literals" which are const char * in C++11
@@ -82,7 +81,7 @@ public:
    *
    * @param bytes the pointer to the bytes
    * @param n the number of bytes; must be non-negative
-   * @stable ICU 67
+   * @draft ICU 67
    */
   inline void AppendU8(const char* bytes, int32_t n) {
     Append(bytes, n);
@@ -98,12 +97,13 @@ public:
    *
    * @param bytes the pointer to the bytes
    * @param n the number of bytes; must be non-negative
-   * @stable ICU 67
+   * @draft ICU 67
    */
   inline void AppendU8(const char8_t* bytes, int32_t n) {
     Append(reinterpret_cast<const char*>(bytes), n);
   }
 #endif
+#endif  // U_HIDE_DRAFT_API
 
   /**
    * Returns a writable buffer for appending and writes the buffer's capacity to
@@ -208,7 +208,7 @@ public:
    * @param n the number of bytes; must be non-negative
    * @stable ICU 4.2
    */
-  virtual void Append(const char* bytes, int32_t n) override;
+  virtual void Append(const char* bytes, int32_t n);
   /**
    * Returns a writable buffer for appending and writes the buffer's capacity to
    * *result_capacity. For details see the base class documentation.
@@ -226,7 +226,7 @@ public:
   virtual char* GetAppendBuffer(int32_t min_capacity,
                                 int32_t desired_capacity_hint,
                                 char* scratch, int32_t scratch_capacity,
-                                int32_t* result_capacity) override;
+                                int32_t* result_capacity);
   /**
    * Returns the number of bytes actually written to the sink.
    * @return number of bytes written to the buffer
@@ -260,36 +260,13 @@ private:
   CheckedArrayByteSink &operator=(const CheckedArrayByteSink &) = delete;
 };
 
-namespace prv {
-/** @internal */
-template<typename StringClass, typename = void>
-struct value_type_or_char {
-  /** @internal */
-  using type = char;
-};
-/** @internal */
-template<typename StringClass>
-struct value_type_or_char<StringClass, std::void_t<typename StringClass::value_type>> {
-  /** @internal */
-  using type = typename StringClass::value_type;
-};
-/** @internal */
-template<typename StringClass>
-using value_type_or_char_t = typename value_type_or_char<StringClass>::type;
-}
-
 /** 
  * Implementation of ByteSink that writes to a "string".
- * The StringClass is usually instantiated with a std::string or a std::u8string.
- * StringClass must have public member functions reserve(integer type), capacity(), length(), and
- * append(value type, integer type) with the same semantics as those of std::basic_string, and must
- * have an 8-bit value type.  If the value type is not char, it must be a public member type
- * StringClass::value_type.
+ * The StringClass is usually instantiated with a std::string.
  * @stable ICU 4.2
  */
 template<typename StringClass>
 class StringByteSink : public ByteSink {
-  using Unit = typename prv::value_type_or_char_t<StringClass>;
  public:
   /**
    * Constructs a ByteSink that will append bytes to the dest string.
@@ -306,7 +283,7 @@ class StringByteSink : public ByteSink {
    */
   StringByteSink(StringClass* dest, int32_t initialAppendCapacity) : dest_(dest) {
     if (initialAppendCapacity > 0 &&
-        static_cast<uint32_t>(initialAppendCapacity) > dest->capacity() - dest->length()) {
+        (uint32_t)initialAppendCapacity > (dest->capacity() - dest->length())) {
       dest->reserve(dest->length() + initialAppendCapacity);
     }
   }
@@ -316,13 +293,7 @@ class StringByteSink : public ByteSink {
    * @param n the number of bytes; must be non-negative
    * @stable ICU 4.2
    */
-  virtual void Append(const char* data, int32_t n) override {
-    if constexpr (std::is_same_v<Unit, char>) {
-      dest_->append(data, n);
-    } else {
-      dest_->append(reinterpret_cast<const Unit*>(data), n);
-    }
-  }
+  virtual void Append(const char* data, int32_t n) { dest_->append(data, n); }
  private:
   StringClass* dest_;
 

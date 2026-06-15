@@ -6,16 +6,6 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-apex_contributions_defaults {
-    name: "platform-mainline-sdk.contributions",
-    contents: [
-        "prebuilt_liblog",
-        "prebuilt_libartpalette-system",
-        "prebuilt_libbinder_ndk",
-        "prebuilt_libcap",
-    ],
-}
-
 license {
     name: "platform-mainline-sdk_Android-Apache-2.0",
     visibility: ["//visibility:private"],
@@ -52,7 +42,7 @@ cc_prebuilt_library {
     name: "liblog",
     prefer: false,
     visibility: ["//visibility:public"],
-    apex_available: ["//apex_available:platform"],
+    apex_available: ["com.android.runtime"],
     licenses: ["platform-mainline-sdk_system_logging_liblog_license"],
     host_supported: true,
     export_include_dirs: ["common_os/include/system/logging/liblog/include"],
@@ -62,7 +52,6 @@ cc_prebuilt_library {
             "30",
             "current",
         ],
-        symbol_file: "liblog.map",
     },
     target: {
         host: {
@@ -77,6 +66,14 @@ cc_prebuilt_library {
         android_arm64: {
             shared: {
                 srcs: ["android/arm64/lib/liblog.so"],
+            },
+            static: {
+                enabled: false,
+            },
+        },
+        android_riscv64: {
+            shared: {
+                srcs: ["android/riscv64/lib/liblog.so"],
             },
             static: {
                 enabled: false,
@@ -152,14 +149,8 @@ cc_prebuilt_library_shared {
     stubs: {
         versions: [
             "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
             "current",
         ],
-        symbol_file: "libartpalette.map",
     },
     target: {
         host: {
@@ -170,6 +161,9 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libartpalette-system.so"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libartpalette-system.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libartpalette-system.so"],
@@ -199,9 +193,6 @@ cc_prebuilt_library_shared {
             srcs: ["linux_glibc/x86/lib/libartpalette-system.so"],
         },
     },
-    strip: {
-        none: true,
-    },
 }
 
 cc_prebuilt_library_shared {
@@ -210,7 +201,6 @@ cc_prebuilt_library_shared {
     visibility: ["//visibility:public"],
     apex_available: ["//apex_available:platform"],
     licenses: ["platform-mainline-sdk_frameworks_native_libs_binder_ndk_license"],
-    stl: "none",
     compile_multilib: "both",
     export_include_dirs: [
         "include/frameworks/native/libs/binder/ndk/include_cpp",
@@ -232,6 +222,9 @@ cc_prebuilt_library_shared {
         arm64: {
             srcs: ["arm64/lib/libbinder_ndk.so"],
         },
+        riscv64: {
+            srcs: ["riscv64/lib/libbinder_ndk.so"],
+        },
         x86_64: {
             srcs: ["x86_64/lib/libbinder_ndk.so"],
         },
@@ -241,9 +234,6 @@ cc_prebuilt_library_shared {
         x86: {
             srcs: ["x86/lib/libbinder_ndk.so"],
         },
-    },
-    strip: {
-        none: true,
     },
 }
 
@@ -274,6 +264,9 @@ cc_prebuilt_library_static {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libcap.a"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libcap.a"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libcap.a"],

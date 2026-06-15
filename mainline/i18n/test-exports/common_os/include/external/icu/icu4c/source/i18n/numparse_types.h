@@ -12,7 +12,8 @@
 #include "string_segment.h"
 
 U_NAMESPACE_BEGIN
-namespace numparse::impl {
+namespace numparse {
+namespace impl {
 
 // Forward-declarations
 class ParsedNumber;
@@ -66,7 +67,7 @@ class CompactUnicodeString {
     CompactUnicodeString(const UnicodeString& text, UErrorCode& status)
             : fBuffer(text.length() + 1, status) {
         if (U_FAILURE(status)) { return; }
-        uprv_memcpy(fBuffer.getAlias(), text.getBuffer(), sizeof(char16_t) * text.length());
+        uprv_memcpy(fBuffer.getAlias(), text.getBuffer(), sizeof(UChar) * text.length());
         fBuffer[text.length()] = 0;
     }
 
@@ -80,7 +81,7 @@ class CompactUnicodeString {
     }
 
   private:
-    MaybeStackArray<char16_t, stackCapacity> fBuffer;
+    MaybeStackArray<UChar, stackCapacity> fBuffer;
 };
 
 
@@ -124,7 +125,7 @@ class U_I18N_API ParsedNumber {
     /**
      * The currency that got consumed.
      */
-    char16_t currencyCode[4];
+    UChar currencyCode[4];
 
     ParsedNumber();
 
@@ -262,7 +263,9 @@ class U_I18N_API MutableMatcherCollection {
     virtual void addMatcher(NumberParseMatcher& matcher) = 0;
 };
 
-} // namespace numparse::impl
+
+} // namespace impl
+} // namespace numparse
 U_NAMESPACE_END
 
 #endif //__NUMPARSE_TYPES_H__

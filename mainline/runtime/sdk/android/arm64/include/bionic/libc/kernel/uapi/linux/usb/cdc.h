@@ -72,20 +72,14 @@ struct usb_cdc_union_desc {
   __u8 bDescriptorType;
   __u8 bDescriptorSubType;
   __u8 bMasterInterface0;
-  union {
-    __u8 bSlaveInterface0;
-    __DECLARE_FLEX_ARRAY(__u8, bSlaveInterfaces);
-  };
+  __u8 bSlaveInterface0;
 } __attribute__((packed));
 struct usb_cdc_country_functional_desc {
   __u8 bLength;
   __u8 bDescriptorType;
   __u8 bDescriptorSubType;
   __u8 iCountryCodeRelDate;
-  union {
-    __le16 wCountryCode0;
-    __DECLARE_FLEX_ARRAY(__le16, wCountryCodes);
-  };
+  __le16 wCountyCode0;
 } __attribute__((packed));
 struct usb_cdc_network_terminal_desc {
   __u8 bLength;

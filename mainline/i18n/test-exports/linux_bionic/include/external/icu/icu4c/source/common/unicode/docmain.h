@@ -15,7 +15,7 @@
  * \file
  * \brief (Non API- contains Doxygen definitions)
  *
- * This file contains documentation for Doxygen and does not have
+ * This file contains documentation for Doxygen and doesnot have
  * any significance with respect to C or C++ API
  */
 
@@ -47,7 +47,7 @@
  * <h3>API References for Previous Releases</h3>
  * <p>The API References for each release of ICU are also available as
  * a zip file from the ICU 
- * <a href="https://icu.unicode.org/download">download page</a>.</p>
+ * <a href="http://site.icu-project.org/download">download page</a>.</p>
  *
  * <hr>
  *
@@ -74,9 +74,8 @@
  *   </tr>
  *   <tr>
  *     <td>Strings and Character Iteration</td>
- *     <td>ustring.h, utf8.h, utf16.h, icu::StringPiece, UText, UCharIterator, icu::ByteSink</td>
- *     <td>icu::UnicodeString, utfiterator.h (ICU 78+), icu::CharacterIterator, icu::Appendable,<br>
- *         icu::StringPiece, icu::ByteSink</td>
+ *     <td>ustring.h, utf8.h, utf16.h, UText, UCharIterator</td>
+ *     <td>icu::UnicodeString, icu::CharacterIterator, icu::Appendable, icu::StringPiece,icu::ByteSink</td>
  *   </tr>
  *   <tr>
  *     <td>Unicode Character<br/>Properties and Names</td>
@@ -115,7 +114,7 @@
  *   </tr>
  *   <tr>
  *     <td>Locales </td>
- *     <td>uloc.h, ulocale.h, ulocbuilder.h</a></td>
+ *     <td>uloc.h</a></td>
  *     <td>icu::Locale, icu::LocaleBuilder, icu::LocaleMatcher</td>
  *   </tr>
  *   <tr>
@@ -129,9 +128,9 @@
  *     <td>icu::Normalizer2</td>
  *   </tr>
  *   <tr>
- *     <td>Calendars and Time Zones</td>
+ *     <td>Calendars</td>
  *     <td>ucal.h</td>
- *     <td>icu::Calendar, icu::TimeZone</td>
+ *     <td>icu::Calendar</td>
  *   </tr>
  *   <tr>
  *     <td>Date and Time Formatting</td>
@@ -139,19 +138,9 @@
  *     <td>icu::DateFormat</td>
  *   </tr>
  *   <tr>
- *     <td>Relative Date and Time Formatting</td>
- *     <td>ureldatefmt.h</td>
- *     <td>icu::RelativeDateTimeFormatter</td>
- *   </tr>
- *   <tr>
  *     <td>Message Formatting</td>
  *     <td>umsg.h</td>
  *     <td>icu::MessageFormat</td>
- *   </tr>
- *   <tr>
- *     <td>Message Formatting 2<br/>(technology preview)</td>
- *     <td>(no C API)</td>
- *     <td>icu::message2::MessageFormatter</td>
  *   </tr>
  *   <tr>
  *     <td>List Formatting</td>
@@ -160,9 +149,8 @@
  *   </tr>
  *   <tr>
  *     <td>Number Formatting<br/>(includes currency and unit formatting)</td>
- *     <td>unumberformatter.h, unum.h, usimplenumberformatter.h</td>
- *     <td>icu::number::NumberFormatter (ICU 60+) or icu::NumberFormat (older versions)<br>
- *         icu::number::SimpleNumberFormatter (ICU 73+)</td>
+ *     <td>unumberformatter.h, unum.h</td>
+ *     <td>icu::number::NumberFormatter (ICU 60+) or icu::NumberFormat (older versions)</td>
  *   </tr>
  *   <tr>
  *     <td>Number Range Formatting<br />(includes currency and unit ranges)</td>

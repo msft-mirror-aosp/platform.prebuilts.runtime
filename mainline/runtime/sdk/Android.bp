@@ -129,6 +129,15 @@ cc_prebuilt_library_headers {
                 "android/arm64/include/bionic/libc/kernel/android/uapi",
             ],
         },
+        android_riscv64: {
+            export_system_include_dirs: [
+                "android/riscv64/include/bionic/libc/include",
+                "android/riscv64/include/bionic/libc/kernel/uapi/asm-riscv",
+                "android/riscv64/include/bionic/libc/kernel/uapi",
+                "android/riscv64/include/bionic/libc/kernel/android/scsi",
+                "android/riscv64/include/bionic/libc/kernel/android/uapi",
+            ],
+        },
         android_x86_64: {
             export_system_include_dirs: [
                 "android/x86_64/include/bionic/libc/include",
@@ -196,6 +205,9 @@ cc_prebuilt_object {
         android_arm64: {
             srcs: ["android/arm64/lib/crtbegin_dynamic.o"],
         },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/crtbegin_dynamic.o"],
+        },
         android_x86_64: {
             srcs: ["android/x86_64/lib/crtbegin_dynamic.o"],
         },
@@ -237,6 +249,9 @@ cc_prebuilt_object {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/crtbegin_so.o"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/crtbegin_so.o"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/crtbegin_so.o"],
@@ -280,6 +295,9 @@ cc_prebuilt_object {
         android_arm64: {
             srcs: ["android/arm64/lib/crtend_android.o"],
         },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/crtend_android.o"],
+        },
         android_x86_64: {
             srcs: ["android/x86_64/lib/crtend_android.o"],
         },
@@ -321,6 +339,9 @@ cc_prebuilt_object {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/crtend_so.o"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/crtend_so.o"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/crtend_so.o"],
@@ -364,6 +385,9 @@ cc_prebuilt_object {
         android_arm64: {
             srcs: ["android/arm64/lib/crt_pad_segment.o"],
         },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/crt_pad_segment.o"],
+        },
         android_x86_64: {
             srcs: ["android/x86_64/lib/crt_pad_segment.o"],
         },
@@ -392,7 +416,6 @@ cc_prebuilt_library_shared {
     stl: "none",
     system_shared_libs: [],
     export_include_dirs: [
-        "common_os/include/external/scudo/standalone/include",
         "common_os/include/bionic/libc/async_safe/include",
         "common_os/include/system/logging/liblog/include",
         "common_os/include/bionic/libc/system_properties/include",
@@ -409,7 +432,7 @@ cc_prebuilt_library_shared {
             "30",
             "current",
         ],
-        symbol_file: "stubs_libc.map",
+        symbol_file: "libc.map",
     },
     target: {
         host: {
@@ -426,6 +449,16 @@ cc_prebuilt_library_shared {
                 "android/arm64/include/bionic/libc/kernel/uapi",
                 "android/arm64/include/bionic/libc/kernel/android/scsi",
                 "android/arm64/include/bionic/libc/kernel/android/uapi",
+            ],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libc.so"],
+            export_system_include_dirs: [
+                "android/riscv64/include/bionic/libc/include",
+                "android/riscv64/include/bionic/libc/kernel/uapi/asm-riscv",
+                "android/riscv64/include/bionic/libc/kernel/uapi",
+                "android/riscv64/include/bionic/libc/kernel/android/scsi",
+                "android/riscv64/include/bionic/libc/kernel/android/uapi",
             ],
         },
         android_x86_64: {
@@ -514,6 +547,16 @@ cc_prebuilt_library_shared {
                 "android/arm64/include/bionic/libc/kernel/android/uapi",
             ],
         },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libdl.so"],
+            export_system_include_dirs: [
+                "android/riscv64/include/bionic/libc/include",
+                "android/riscv64/include/bionic/libc/kernel/uapi/asm-riscv",
+                "android/riscv64/include/bionic/libc/kernel/uapi",
+                "android/riscv64/include/bionic/libc/kernel/android/scsi",
+                "android/riscv64/include/bionic/libc/kernel/android/uapi",
+            ],
+        },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libdl.so"],
             export_system_include_dirs: [
@@ -582,7 +625,7 @@ cc_prebuilt_library_shared {
     },
     stubs: {
         versions: ["current"],
-        symbol_file: "stubs_libdl_android.map",
+        symbol_file: "libdl_android.map",
     },
     target: {
         host: {
@@ -593,6 +636,9 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libdl_android.so"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libdl_android.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libdl_android.so"],
@@ -645,6 +691,9 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libm.so"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libm.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libm.so"],
@@ -707,6 +756,16 @@ cc_prebuilt_library_static {
                 "android/arm64/include/bionic/libc/kernel/uapi",
                 "android/arm64/include/bionic/libc/kernel/android/scsi",
                 "android/arm64/include/bionic/libc/kernel/android/uapi",
+            ],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/libasync_safe.a"],
+            export_system_include_dirs: [
+                "android/riscv64/include/bionic/libc/include",
+                "android/riscv64/include/bionic/libc/kernel/uapi/asm-riscv",
+                "android/riscv64/include/bionic/libc/kernel/uapi",
+                "android/riscv64/include/bionic/libc/kernel/android/scsi",
+                "android/riscv64/include/bionic/libc/kernel/android/uapi",
             ],
         },
         android_x86_64: {
@@ -783,6 +842,9 @@ cc_prebuilt_library_static {
         android_arm64: {
             srcs: ["android/arm64/lib/note_memtag_heap_async.a"],
         },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/note_memtag_heap_async.a"],
+        },
         android_x86_64: {
             srcs: ["android/x86_64/lib/note_memtag_heap_async.a"],
         },
@@ -828,6 +890,9 @@ cc_prebuilt_library_static {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/note_memtag_heap_sync.a"],
+        },
+        android_riscv64: {
+            srcs: ["android/riscv64/lib/note_memtag_heap_sync.a"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/note_memtag_heap_sync.a"],
