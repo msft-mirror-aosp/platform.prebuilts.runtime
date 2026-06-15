@@ -31,6 +31,8 @@
 #include <sys/cdefs.h>
 #include <sys/types.h>
 
+__BEGIN_DECLS
+
 typedef struct {
   uint32_t flags;
   void* stack_base;
@@ -76,6 +78,7 @@ typedef struct {
 typedef long pthread_mutexattr_t;
 
 typedef int pthread_once_t;
+#define PTHREAD_ONCE_INIT 0
 
 typedef struct {
 #if defined(__LP64__)
@@ -96,3 +99,5 @@ typedef struct {
 } pthread_spinlock_t;
 
 typedef long pthread_t;
+
+__END_DECLS

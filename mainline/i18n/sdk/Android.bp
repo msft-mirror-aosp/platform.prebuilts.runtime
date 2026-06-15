@@ -6,6 +6,18 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
+apex_contributions_defaults {
+    name: "i18n-module-sdk.contributions",
+    contents: [
+        "prebuilt_i18n.module.public.api",
+        "prebuilt_legacy.i18n.module.platform.api",
+        "prebuilt_i18n.module.intra.core.api",
+        "prebuilt_stable.i18n.module.platform.api",
+        "prebuilt_libandroidicu",
+        "prebuilt_libicu",
+    ],
+}
+
 prebuilt_bootclasspath_fragment {
     name: "i18n-bootclasspath-fragment",
     prefer: false,
@@ -13,6 +25,12 @@ prebuilt_bootclasspath_fragment {
     apex_available: ["com.android.i18n"],
     licenses: ["i18n-module-sdk_Android-Apache-2.0"],
     contents: ["core-icu4j"],
+    fragments: [
+        {
+            apex: "com.android.art",
+            module: "art-bootclasspath-fragment",
+        },
+    ],
     api: {
         stub_libs: ["i18n.module.public.api"],
     },
@@ -21,63 +39,60 @@ prebuilt_bootclasspath_fragment {
     },
     hidden_api: {
         max_target_o_low_priority: ["hiddenapi/hiddenapi-max-target-o-low-priority.txt"],
-        stub_flags: "hiddenapi/stub-flags.csv",
         annotation_flags: "hiddenapi/annotation-flags.csv",
         metadata: "hiddenapi/metadata.csv",
         index: "hiddenapi/index.csv",
-        all_flags: "hiddenapi/all-flags.csv",
+        signature_patterns: "hiddenapi/signature-patterns.csv",
+        filtered_stub_flags: "hiddenapi/filtered-stub-flags.csv",
+        filtered_flags: "hiddenapi/filtered-flags.csv",
     },
 }
 
 java_import {
     name: "core-icu4j",
     prefer: false,
-    visibility: [
-        "//art/tools/fuzzer",
-        "//external/icu/android_icu4j",
-        "//packages/modules/RuntimeI18n/apex",
-    ],
+    visibility: ["//visibility:public"],
     apex_available: ["com.android.i18n"],
     licenses: ["i18n-module-sdk_external_icu_license"],
-    jars: ["java/core-icu4j.jar"],
+    jars: ["java_boot_libs/snapshot/jars/are/invalid/core-icu4j.jar"],
+    permitted_packages: [
+        "android.icu",
+        "com.android.icu",
+        "com.android.i18n.system",
+        "com.android.i18n.timezone",
+        "com.android.i18n.util",
+    ],
 }
 
 java_sdk_library_import {
     name: "i18n.module.public.api",
     prefer: false,
-    visibility: [
-        "//build/soong/java/core-libraries",
-        "//external/icu/android_icu4j",
-        "//frameworks/base",
-        "//frameworks/base/api",
-        "//packages/modules/RuntimeI18n/apex",
-        "//prebuilts:__subpackages__",
-    ],
+    visibility: ["//visibility:public"],
     apex_available: ["//apex_available:platform"],
     licenses: ["i18n-module-sdk_external_icu_license"],
     shared_library: false,
     public: {
-        jars: ["sdk_library/public/i18n.module.public.api-stubs.jar"],
-        stub_srcs: ["sdk_library/public/i18n.module.public.api_stub_sources"],
-        current_api: "sdk_library/public/i18n.module.public.api.txt",
-        removed_api: "sdk_library/public/i18n.module.public.api-removed.txt",
-        annotations: "sdk_library/public/i18n.module.public.api_annotations.zip",
+        jars: ["sdk_library/public/runtime-i18n-stubs.jar"],
+        stub_srcs: ["sdk_library/public/runtime-i18n.srcjar"],
+        current_api: "sdk_library/public/runtime-i18n.txt",
+        removed_api: "sdk_library/public/runtime-i18n-removed.txt",
+        annotations: "sdk_library/public/runtime-i18n_annotations.zip",
         sdk_version: "none",
     },
     system: {
-        jars: ["sdk_library/system/i18n.module.public.api-stubs.jar"],
-        stub_srcs: ["sdk_library/system/i18n.module.public.api_stub_sources"],
-        current_api: "sdk_library/system/i18n.module.public.api.txt",
-        removed_api: "sdk_library/system/i18n.module.public.api-removed.txt",
-        annotations: "sdk_library/system/i18n.module.public.api_annotations.zip",
+        jars: ["sdk_library/system/runtime-i18n-stubs.jar"],
+        stub_srcs: ["sdk_library/system/runtime-i18n.srcjar"],
+        current_api: "sdk_library/system/runtime-i18n.txt",
+        removed_api: "sdk_library/system/runtime-i18n-removed.txt",
+        annotations: "sdk_library/system/runtime-i18n_annotations.zip",
         sdk_version: "none",
     },
     module_lib: {
-        jars: ["sdk_library/module-lib/i18n.module.public.api-stubs.jar"],
-        stub_srcs: ["sdk_library/module-lib/i18n.module.public.api_stub_sources"],
-        current_api: "sdk_library/module-lib/i18n.module.public.api.txt",
-        removed_api: "sdk_library/module-lib/i18n.module.public.api-removed.txt",
-        annotations: "sdk_library/module-lib/i18n.module.public.api_annotations.zip",
+        jars: ["sdk_library/module-lib/runtime-i18n-stubs.jar"],
+        stub_srcs: ["sdk_library/module-lib/runtime-i18n.srcjar"],
+        current_api: "sdk_library/module-lib/runtime-i18n.txt",
+        removed_api: "sdk_library/module-lib/runtime-i18n-removed.txt",
+        annotations: "sdk_library/module-lib/runtime-i18n_annotations.zip",
         sdk_version: "none",
     },
 }
@@ -85,20 +100,13 @@ java_sdk_library_import {
 java_sdk_library_import {
     name: "legacy.i18n.module.platform.api",
     prefer: false,
-    visibility: [
-        "//build/soong/java/core-libraries",
-        "//external/icu/android_icu4j",
-        "//packages/modules/RuntimeI18n/apex",
-        "//prebuilts:__subpackages__",
-        // We need to know what major version of tzdata a device needs.
-        "//system/timezone/apex/tests",
-    ],
+    visibility: ["//visibility:public"],
     apex_available: ["//apex_available:platform"],
     licenses: ["i18n-module-sdk_external_icu_license"],
     shared_library: false,
     public: {
         jars: ["sdk_library/public/legacy.i18n.module.platform.api-stubs.jar"],
-        stub_srcs: ["sdk_library/public/legacy.i18n.module.platform.api_stub_sources"],
+        stub_srcs: ["sdk_library/public/legacy.i18n.module.platform.api.srcjar"],
         current_api: "sdk_library/public/legacy.i18n.module.platform.api.txt",
         removed_api: "sdk_library/public/legacy.i18n.module.platform.api-removed.txt",
         sdk_version: "none",
@@ -108,20 +116,16 @@ java_sdk_library_import {
 java_sdk_library_import {
     name: "i18n.module.intra.core.api",
     prefer: false,
-    visibility: [
-        "//external/icu/android_icu4j",
-        "//libcore:__subpackages__",
-        "//packages/modules/RuntimeI18n/apex",
-        "//prebuilts:__subpackages__",
-    ],
+    visibility: ["//visibility:public"],
     apex_available: ["//apex_available:platform"],
     licenses: ["i18n-module-sdk_external_icu_license"],
     shared_library: false,
     public: {
         jars: ["sdk_library/public/i18n.module.intra.core.api-stubs.jar"],
-        stub_srcs: ["sdk_library/public/i18n.module.intra.core.api_stub_sources"],
+        stub_srcs: ["sdk_library/public/i18n.module.intra.core.api.srcjar"],
         current_api: "sdk_library/public/i18n.module.intra.core.api.txt",
         removed_api: "sdk_library/public/i18n.module.intra.core.api-removed.txt",
+        annotations: "sdk_library/public/i18n.module.intra.core.api_annotations.zip",
         sdk_version: "none",
     },
 }
@@ -129,18 +133,13 @@ java_sdk_library_import {
 java_sdk_library_import {
     name: "stable.i18n.module.platform.api",
     prefer: false,
-    visibility: [
-        "//build/soong/java/core-libraries",
-        "//external/icu/android_icu4j",
-        "//packages/modules/RuntimeI18n/apex",
-        "//prebuilts:__subpackages__",
-    ],
+    visibility: ["//visibility:public"],
     apex_available: ["//apex_available:platform"],
     licenses: ["i18n-module-sdk_external_icu_license"],
     shared_library: false,
     public: {
         jars: ["sdk_library/public/stable.i18n.module.platform.api-stubs.jar"],
-        stub_srcs: ["sdk_library/public/stable.i18n.module.platform.api_stub_sources"],
+        stub_srcs: ["sdk_library/public/stable.i18n.module.platform.api.srcjar"],
         current_api: "sdk_library/public/stable.i18n.module.platform.api.txt",
         removed_api: "sdk_library/public/stable.i18n.module.platform.api-removed.txt",
         sdk_version: "none",
@@ -164,100 +163,10 @@ license {
         "SPDX-license-identifier-ICU",
         "SPDX-license-identifier-ISC",
         "SPDX-license-identifier-MIT",
-        "SPDX-license-identifier-Unicode-DFS",
+        "SPDX-license-identifier-Unicode-3.0",
         "legacy_unencumbered",
     ],
-    license_text: ["licenses/external/icu/NOTICE"],
-}
-
-license {
-    name: "i18n-module-sdk_external_icu_icu4c_license",
-    visibility: ["//visibility:private"],
-    license_kinds: [
-        "SPDX-license-identifier-BSD",
-        "SPDX-license-identifier-ICU",
-        "SPDX-license-identifier-ISC",
-        "SPDX-license-identifier-MIT",
-        "SPDX-license-identifier-Unicode-DFS",
-        "legacy_unencumbered",
-    ],
-    license_text: [
-        "licenses/external/icu/icu4c/LICENSE",
-        "licenses/external/icu/icu4c/license.html",
-    ],
-}
-
-cc_prebuilt_library_headers {
-    name: "libandroidicu_headers",
-    prefer: false,
-    visibility: ["//visibility:public"],
-    apex_available: [
-        "com.android.art",
-        "com.android.art.debug",
-        "com.android.i18n",
-    ],
-    licenses: ["i18n-module-sdk_external_icu_license"],
-    host_supported: true,
-    export_include_dirs: ["common_os/include/external/icu/libandroidicu/include"],
-    target: {
-        host: {
-            enabled: false,
-        },
-        android: {
-            compile_multilib: "both",
-        },
-        linux_bionic: {
-            compile_multilib: "64",
-        },
-        linux_bionic_x86_64: {
-            enabled: true,
-        },
-        linux_glibc: {
-            compile_multilib: "both",
-        },
-        linux_glibc_x86_64: {
-            enabled: true,
-        },
-        linux_glibc_x86: {
-            enabled: true,
-        },
-    },
-}
-
-cc_prebuilt_library_headers {
-    name: "libicuuc_headers",
-    prefer: false,
-    visibility: ["//visibility:public"],
-    apex_available: ["com.android.i18n"],
-    licenses: ["i18n-module-sdk_external_icu_icu4c_license"],
-    host_supported: true,
-    export_include_dirs: [
-        "common_os/include/external/icu/icu4c/source/common",
-        "common_os/include/external/icu/android_icu4c/include",
-    ],
-    target: {
-        host: {
-            enabled: false,
-        },
-        android: {
-            compile_multilib: "both",
-        },
-        linux_bionic: {
-            compile_multilib: "64",
-        },
-        linux_bionic_x86_64: {
-            enabled: true,
-        },
-        linux_glibc: {
-            compile_multilib: "both",
-        },
-        linux_glibc_x86_64: {
-            enabled: true,
-        },
-        linux_glibc_x86: {
-            enabled: true,
-        },
-    },
+    license_text: ["licenses/external/icu/LICENSE"],
 }
 
 cc_prebuilt_library_shared {
@@ -284,9 +193,6 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libandroidicu.so"],
-        },
-        android_riscv64: {
-            srcs: ["android/riscv64/lib/libandroidicu.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libandroidicu.so"],
@@ -316,6 +222,9 @@ cc_prebuilt_library_shared {
             srcs: ["linux_glibc/x86/lib/libandroidicu-host.so"],
         },
     },
+    strip: {
+        none: true,
+    },
 }
 
 cc_prebuilt_library_shared {
@@ -341,9 +250,6 @@ cc_prebuilt_library_shared {
         },
         android_arm64: {
             srcs: ["android/arm64/lib/libicu.so"],
-        },
-        android_riscv64: {
-            srcs: ["android/riscv64/lib/libicu.so"],
         },
         android_x86_64: {
             srcs: ["android/x86_64/lib/libicu.so"],
@@ -372,5 +278,8 @@ cc_prebuilt_library_shared {
             enabled: true,
             srcs: ["linux_glibc/x86/lib/libicu.so"],
         },
+    },
+    strip: {
+        none: true,
     },
 }

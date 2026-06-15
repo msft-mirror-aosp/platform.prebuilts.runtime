@@ -6,6 +6,11 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
+apex_contributions_defaults {
+    name: "platform-mainline-test-exports.contributions",
+    contents: ["prebuilt_libtombstoned_client"],
+}
+
 license {
     name: "platform-mainline-test-exports_Android-Apache-2.0",
     visibility: ["//visibility:private"],
@@ -13,21 +18,15 @@ license {
     license_text: ["licenses/build/soong/licenses/LICENSE"],
 }
 
-license {
-    name: "platform-mainline-test-exports_system_core_debuggerd_license",
-    visibility: ["//visibility:private"],
-    license_kinds: [
-        "SPDX-license-identifier-Apache-2.0",
-        "SPDX-license-identifier-BSD",
-    ],
-}
-
 cc_prebuilt_library_shared {
     name: "libtombstoned_client",
     prefer: false,
     visibility: ["//visibility:public"],
-    apex_available: ["//apex_available:platform"],
-    licenses: ["platform-mainline-test-exports_system_core_debuggerd_license"],
+    apex_available: [
+        "//apex_available:platform",
+        "com.android.virt",
+    ],
+    licenses: ["platform-mainline-test-exports_Android-Apache-2.0"],
     compile_multilib: "both",
     shared_libs: [
         "libbase",
@@ -41,9 +40,6 @@ cc_prebuilt_library_shared {
         arm64: {
             srcs: ["arm64/lib/libtombstoned_client.so"],
         },
-        riscv64: {
-            srcs: ["riscv64/lib/libtombstoned_client.so"],
-        },
         x86_64: {
             srcs: ["x86_64/lib/libtombstoned_client.so"],
         },
@@ -53,5 +49,8 @@ cc_prebuilt_library_shared {
         x86: {
             srcs: ["x86/lib/libtombstoned_client.so"],
         },
+    },
+    strip: {
+        none: true,
     },
 }

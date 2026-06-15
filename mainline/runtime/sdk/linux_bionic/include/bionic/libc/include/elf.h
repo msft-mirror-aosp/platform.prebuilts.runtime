@@ -37,6 +37,8 @@
 #include <bits/auxvec.h>
 #include <bits/elf_common.h>
 
+__BEGIN_DECLS
+
 /* http://www.sco.com/developers/gabi/latest/ch4.intro.html */
 typedef __u64 Elf32_Xword;
 typedef __s64 Elf32_Sxword;
@@ -110,39 +112,6 @@ typedef struct {
   Elf64_Half si_flags;
 } Elf64_Syminfo;
 
-typedef Elf32_Half Elf32_Versym;
-typedef Elf64_Half Elf64_Versym;
-
-typedef struct {
-  Elf32_Half vd_version;
-  Elf32_Half vd_flags;
-  Elf32_Half vd_ndx;
-  Elf32_Half vd_cnt;
-  Elf32_Word vd_hash;
-  Elf32_Word vd_aux;
-  Elf32_Word vd_next;
-} Elf32_Verdef;
-
-typedef struct {
-  Elf32_Word vda_name;
-  Elf32_Word vda_next;
-} Elf32_Verdaux;
-
-typedef struct {
-  Elf64_Half vd_version;
-  Elf64_Half vd_flags;
-  Elf64_Half vd_ndx;
-  Elf64_Half vd_cnt;
-  Elf64_Word vd_hash;
-  Elf64_Word vd_aux;
-  Elf64_Word vd_next;
-} Elf64_Verdef;
-
-typedef struct {
-  Elf64_Word vda_name;
-  Elf64_Word vda_next;
-} Elf64_Verdaux;
-
 typedef struct {
   Elf32_Half vn_version;
   Elf32_Half vn_cnt;
@@ -208,8 +177,11 @@ typedef Elf64_Xword Elf64_Relr;
 
 /* http://www.sco.com/developers/gabi/latest/ch4.symtab.html */
 #define ELF_ST_INFO(b,t) (((b) << 4) + ((t) & 0xf))
-#define ELF32_ST_INFO(b,t) ELF_ST_INFO(b,t)
-#define ELF64_ST_INFO(b,t) ELF_ST_INFO(b,t)
+#define ELF32_ST_INFO ELF_ST_INFO
+#define ELF64_ST_INFO ELF_ST_INFO
+#define ELF_ST_VISIBILITY(o) ((o) & 3)
+#define ELF32_ST_VISIBILITY ELF_ST_VISIBILITY
+#define ELF64_ST_VISIBILITY ELF_ST_VISIBILITY
 
 /* http://www.sco.com/developers/gabi/latest/ch4.sheader.html */
 #define GRP_MASKOS   0x0ff00000
@@ -297,3 +269,5 @@ typedef Elf64_Xword Elf64_Relr;
 
 /* FreeBSD spells this slightly differently to Linux. */
 #define R_X86_64_JUMP_SLOT R_X86_64_JMP_SLOT
+
+__END_DECLS

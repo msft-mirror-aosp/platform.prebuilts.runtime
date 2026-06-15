@@ -34,6 +34,8 @@
 #define BPF_FETCH 0x01
 #define BPF_XCHG (0xe0 | BPF_FETCH)
 #define BPF_CMPXCHG (0xf0 | BPF_FETCH)
+#define BPF_LOAD_ACQ 0x100
+#define BPF_STORE_REL 0x110
 enum bpf_cond_pseudo_jmp {
   BPF_MAY_GOTO = 0,
 };
@@ -83,6 +85,7 @@ enum bpf_cgroup_iter_order {
   BPF_CGROUP_ITER_DESCENDANTS_PRE,
   BPF_CGROUP_ITER_DESCENDANTS_POST,
   BPF_CGROUP_ITER_ANCESTORS_UP,
+  BPF_CGROUP_ITER_CHILDREN,
 };
 union bpf_iter_link_info {
   struct {
@@ -138,6 +141,8 @@ enum bpf_cmd {
   BPF_LINK_DETACH,
   BPF_PROG_BIND_MAP,
   BPF_TOKEN_CREATE,
+  BPF_PROG_STREAM_READ_BY_FD,
+  BPF_PROG_ASSOC_STRUCT_OPS,
   __MAX_BPF_CMD,
 };
 enum bpf_map_type {
@@ -177,6 +182,7 @@ enum bpf_map_type {
   BPF_MAP_TYPE_USER_RINGBUF,
   BPF_MAP_TYPE_CGRP_STORAGE,
   BPF_MAP_TYPE_ARENA,
+  BPF_MAP_TYPE_INSN_ARRAY,
   __MAX_BPF_MAP_TYPE
 };
 enum bpf_prog_type {
@@ -274,6 +280,7 @@ enum bpf_attach_type {
   BPF_NETKIT_PEER,
   BPF_TRACE_KPROBE_SESSION,
   BPF_TRACE_UPROBE_SESSION,
+  BPF_TRACE_FSESSION,
   __MAX_BPF_ATTACH_TYPE
 };
 #define MAX_BPF_ATTACH_TYPE __MAX_BPF_ATTACH_TYPE
@@ -311,6 +318,7 @@ enum bpf_perf_event_type {
 #define BPF_F_BEFORE (1U << 3)
 #define BPF_F_AFTER (1U << 4)
 #define BPF_F_ID (1U << 5)
+#define BPF_F_PREORDER (1U << 6)
 #define BPF_F_LINK BPF_F_LINK
 #define BPF_F_STRICT_ALIGNMENT (1U << 0)
 #define BPF_F_ANY_ALIGNMENT (1U << 1)
@@ -343,6 +351,8 @@ enum {
   BPF_NOEXIST = 1,
   BPF_EXIST = 2,
   BPF_F_LOCK = 4,
+  BPF_F_CPU = 8,
+  BPF_F_ALL_CPUS = 16,
 };
 enum {
   BPF_F_NO_PREALLOC = (1U << 0),
@@ -364,6 +374,7 @@ enum {
   BPF_F_TOKEN_FD = (1U << 16),
   BPF_F_SEGV_ON_FAULT = (1U << 17),
   BPF_F_NO_USER_CONV = (1U << 18),
+  BPF_F_RB_OVERWRITE = (1U << 19),
 };
 #define BPF_F_QUERY_EFFECTIVE (1U << 0)
 #define BPF_F_TEST_RUN_ON_CPU (1U << 0)
@@ -387,6 +398,10 @@ struct bpf_stack_build_id {
   };
 };
 #define BPF_OBJ_NAME_LEN 16U
+enum {
+  BPF_STREAM_STDOUT = 1,
+  BPF_STREAM_STDERR = 2,
+};
 union bpf_attr {
   struct {
     __u32 map_type;
@@ -405,6 +420,8 @@ union bpf_attr {
     __u64 map_extra;
     __s32 value_type_btf_obj_fd;
     __s32 map_token_fd;
+    __aligned_u64 excl_prog_hash;
+    __u32 excl_prog_hash_size;
   };
   struct {
     __u32 map_fd;
@@ -457,6 +474,9 @@ union bpf_attr {
     __u32 log_true_size;
     __s32 prog_token_fd;
     __u32 fd_array_cnt;
+    __aligned_u64 signature;
+    __u32 signature_size;
+    __s32 keyring_id;
   };
   struct {
     __aligned_u64 pathname;
@@ -506,6 +526,7 @@ union bpf_attr {
     };
     __u32 next_id;
     __u32 open_flags;
+    __s32 fd_by_id_token_fd;
   };
   struct {
     __u32 bpf_fd;
@@ -618,6 +639,13 @@ union bpf_attr {
         };
         __u64 expected_revision;
       } netkit;
+      struct {
+        union {
+          __u32 relative_fd;
+          __u32 relative_id;
+        };
+        __u64 expected_revision;
+      } cgroup;
     };
   } link_create;
   struct {
@@ -651,6 +679,17 @@ union bpf_attr {
     __u32 flags;
     __u32 bpffs_fd;
   } token_create;
+  struct {
+    __aligned_u64 stream_buf;
+    __u32 stream_buf_len;
+    __u32 stream_id;
+    __u32 prog_fd;
+  } prog_stream_read;
+  struct {
+    __u32 map_fd;
+    __u32 prog_fd;
+    __u32 flags;
+  } prog_assoc_struct_ops;
 } __attribute__((aligned(8)));
 #define ___BPF_FUNC_MAPPER(FN,ctx...) FN(unspec, 0, ##ctx) FN(map_lookup_elem, 1, ##ctx) FN(map_update_elem, 2, ##ctx) FN(map_delete_elem, 3, ##ctx) FN(probe_read, 4, ##ctx) FN(ktime_get_ns, 5, ##ctx) FN(trace_printk, 6, ##ctx) FN(get_prandom_u32, 7, ##ctx) FN(get_smp_processor_id, 8, ##ctx) FN(skb_store_bytes, 9, ##ctx) FN(l3_csum_replace, 10, ##ctx) FN(l4_csum_replace, 11, ##ctx) FN(tail_call, 12, ##ctx) FN(clone_redirect, 13, ##ctx) FN(get_current_pid_tgid, 14, ##ctx) FN(get_current_uid_gid, 15, ##ctx) FN(get_current_comm, 16, ##ctx) FN(get_cgroup_classid, 17, ##ctx) FN(skb_vlan_push, 18, ##ctx) FN(skb_vlan_pop, 19, ##ctx) FN(skb_get_tunnel_key, 20, ##ctx) FN(skb_set_tunnel_key, 21, ##ctx) FN(perf_event_read, 22, ##ctx) FN(redirect, 23, ##ctx) FN(get_route_realm, 24, ##ctx) FN(perf_event_output, 25, ##ctx) FN(skb_load_bytes, 26, ##ctx) FN(get_stackid, 27, ##ctx) FN(csum_diff, 28, ##ctx) FN(skb_get_tunnel_opt, 29, ##ctx) FN(skb_set_tunnel_opt, 30, ##ctx) FN(skb_change_proto, 31, ##ctx) FN(skb_change_type, 32, ##ctx) FN(skb_under_cgroup, 33, ##ctx) FN(get_hash_recalc, 34, ##ctx) FN(get_current_task, 35, ##ctx) FN(probe_write_user, 36, ##ctx) FN(current_task_under_cgroup, 37, ##ctx) FN(skb_change_tail, 38, ##ctx) FN(skb_pull_data, 39, ##ctx) FN(csum_update, 40, ##ctx) FN(set_hash_invalid, 41, ##ctx) FN(get_numa_node_id, 42, ##ctx) FN(skb_change_head, 43, ##ctx) FN(xdp_adjust_head, 44, ##ctx) FN(probe_read_str, 45, ##ctx) FN(get_socket_cookie, 46, ##ctx) FN(get_socket_uid, 47, ##ctx) FN(set_hash, 48, ##ctx) FN(setsockopt, 49, ##ctx) FN(skb_adjust_room, 50, ##ctx) FN(redirect_map, 51, ##ctx) FN(sk_redirect_map, 52, ##ctx) FN(sock_map_update, 53, ##ctx) FN(xdp_adjust_meta, 54, ##ctx) FN(perf_event_read_value, 55, ##ctx) FN(perf_prog_read_value, 56, ##ctx) FN(getsockopt, 57, ##ctx) FN(override_return, 58, ##ctx) FN(sock_ops_cb_flags_set, 59, ##ctx) FN(msg_redirect_map, 60, ##ctx) FN(msg_apply_bytes, 61, ##ctx) FN(msg_cork_bytes, 62, ##ctx) FN(msg_pull_data, 63, ##ctx) FN(bind, 64, ##ctx) FN(xdp_adjust_tail, 65, ##ctx) FN(skb_get_xfrm_state, 66, ##ctx) FN(get_stack, 67, ##ctx) FN(skb_load_bytes_relative, 68, ##ctx) FN(fib_lookup, 69, ##ctx) FN(sock_hash_update, 70, ##ctx) FN(msg_redirect_hash, 71, ##ctx) FN(sk_redirect_hash, 72, ##ctx) FN(lwt_push_encap, 73, ##ctx) FN(lwt_seg6_store_bytes, 74, ##ctx) FN(lwt_seg6_adjust_srh, 75, ##ctx) FN(lwt_seg6_action, 76, ##ctx) FN(rc_repeat, 77, ##ctx) FN(rc_keydown, 78, ##ctx) FN(skb_cgroup_id, 79, ##ctx) FN(get_current_cgroup_id, 80, ##ctx) FN(get_local_storage, 81, ##ctx) FN(sk_select_reuseport, 82, ##ctx) FN(skb_ancestor_cgroup_id, 83, ##ctx) FN(sk_lookup_tcp, 84, ##ctx) FN(sk_lookup_udp, 85, ##ctx) FN(sk_release, 86, ##ctx) FN(map_push_elem, 87, ##ctx) FN(map_pop_elem, 88, ##ctx) FN(map_peek_elem, 89, ##ctx) FN(msg_push_data, 90, ##ctx) FN(msg_pop_data, 91, ##ctx) FN(rc_pointer_rel, 92, ##ctx) FN(spin_lock, 93, ##ctx) FN(spin_unlock, 94, ##ctx) FN(sk_fullsock, 95, ##ctx) FN(tcp_sock, 96, ##ctx) FN(skb_ecn_set_ce, 97, ##ctx) FN(get_listener_sock, 98, ##ctx) FN(skc_lookup_tcp, 99, ##ctx) FN(tcp_check_syncookie, 100, ##ctx) FN(sysctl_get_name, 101, ##ctx) FN(sysctl_get_current_value, 102, ##ctx) FN(sysctl_get_new_value, 103, ##ctx) FN(sysctl_set_new_value, 104, ##ctx) FN(strtol, 105, ##ctx) FN(strtoul, 106, ##ctx) FN(sk_storage_get, 107, ##ctx) FN(sk_storage_delete, 108, ##ctx) FN(send_signal, 109, ##ctx) FN(tcp_gen_syncookie, 110, ##ctx) FN(skb_output, 111, ##ctx) FN(probe_read_user, 112, ##ctx) FN(probe_read_kernel, 113, ##ctx) FN(probe_read_user_str, 114, ##ctx) FN(probe_read_kernel_str, 115, ##ctx) FN(tcp_send_ack, 116, ##ctx) FN(send_signal_thread, 117, ##ctx) FN(jiffies64, 118, ##ctx) FN(read_branch_records, 119, ##ctx) FN(get_ns_current_pid_tgid, 120, ##ctx) FN(xdp_output, 121, ##ctx) FN(get_netns_cookie, 122, ##ctx) FN(get_current_ancestor_cgroup_id, 123, ##ctx) FN(sk_assign, 124, ##ctx) FN(ktime_get_boot_ns, 125, ##ctx) FN(seq_printf, 126, ##ctx) FN(seq_write, 127, ##ctx) FN(sk_cgroup_id, 128, ##ctx) FN(sk_ancestor_cgroup_id, 129, ##ctx) FN(ringbuf_output, 130, ##ctx) FN(ringbuf_reserve, 131, ##ctx) FN(ringbuf_submit, 132, ##ctx) FN(ringbuf_discard, 133, ##ctx) FN(ringbuf_query, 134, ##ctx) FN(csum_level, 135, ##ctx) FN(skc_to_tcp6_sock, 136, ##ctx) FN(skc_to_tcp_sock, 137, ##ctx) FN(skc_to_tcp_timewait_sock, 138, ##ctx) FN(skc_to_tcp_request_sock, 139, ##ctx) FN(skc_to_udp6_sock, 140, ##ctx) FN(get_task_stack, 141, ##ctx) FN(load_hdr_opt, 142, ##ctx) FN(store_hdr_opt, 143, ##ctx) FN(reserve_hdr_opt, 144, ##ctx) FN(inode_storage_get, 145, ##ctx) FN(inode_storage_delete, 146, ##ctx) FN(d_path, 147, ##ctx) FN(copy_from_user, 148, ##ctx) FN(snprintf_btf, 149, ##ctx) FN(seq_printf_btf, 150, ##ctx) FN(skb_cgroup_classid, 151, ##ctx) FN(redirect_neigh, 152, ##ctx) FN(per_cpu_ptr, 153, ##ctx) FN(this_cpu_ptr, 154, ##ctx) FN(redirect_peer, 155, ##ctx) FN(task_storage_get, 156, ##ctx) FN(task_storage_delete, 157, ##ctx) FN(get_current_task_btf, 158, ##ctx) FN(bprm_opts_set, 159, ##ctx) FN(ktime_get_coarse_ns, 160, ##ctx) FN(ima_inode_hash, 161, ##ctx) FN(sock_from_file, 162, ##ctx) FN(check_mtu, 163, ##ctx) FN(for_each_map_elem, 164, ##ctx) FN(snprintf, 165, ##ctx) FN(sys_bpf, 166, ##ctx) FN(btf_find_by_name_kind, 167, ##ctx) FN(sys_close, 168, ##ctx) FN(timer_init, 169, ##ctx) FN(timer_set_callback, 170, ##ctx) FN(timer_start, 171, ##ctx) FN(timer_cancel, 172, ##ctx) FN(get_func_ip, 173, ##ctx) FN(get_attach_cookie, 174, ##ctx) FN(task_pt_regs, 175, ##ctx) FN(get_branch_snapshot, 176, ##ctx) FN(trace_vprintk, 177, ##ctx) FN(skc_to_unix_sock, 178, ##ctx) FN(kallsyms_lookup_name, 179, ##ctx) FN(find_vma, 180, ##ctx) FN(loop, 181, ##ctx) FN(strncmp, 182, ##ctx) FN(get_func_arg, 183, ##ctx) FN(get_func_ret, 184, ##ctx) FN(get_func_arg_cnt, 185, ##ctx) FN(get_retval, 186, ##ctx) FN(set_retval, 187, ##ctx) FN(xdp_get_buff_len, 188, ##ctx) FN(xdp_load_bytes, 189, ##ctx) FN(xdp_store_bytes, 190, ##ctx) FN(copy_from_user_task, 191, ##ctx) FN(skb_set_tstamp, 192, ##ctx) FN(ima_file_hash, 193, ##ctx) FN(kptr_xchg, 194, ##ctx) FN(map_lookup_percpu_elem, 195, ##ctx) FN(skc_to_mptcp_sock, 196, ##ctx) FN(dynptr_from_mem, 197, ##ctx) FN(ringbuf_reserve_dynptr, 198, ##ctx) FN(ringbuf_submit_dynptr, 199, ##ctx) FN(ringbuf_discard_dynptr, 200, ##ctx) FN(dynptr_read, 201, ##ctx) FN(dynptr_write, 202, ##ctx) FN(dynptr_data, 203, ##ctx) FN(tcp_raw_gen_syncookie_ipv4, 204, ##ctx) FN(tcp_raw_gen_syncookie_ipv6, 205, ##ctx) FN(tcp_raw_check_syncookie_ipv4, 206, ##ctx) FN(tcp_raw_check_syncookie_ipv6, 207, ##ctx) FN(ktime_get_tai_ns, 208, ##ctx) FN(user_ringbuf_drain, 209, ##ctx) FN(cgrp_storage_get, 210, ##ctx) FN(cgrp_storage_delete, 211, ##ctx)
 #define __BPF_FUNC_MAPPER_APPLY(name,value,FN) FN(name),
@@ -671,6 +710,7 @@ enum {
   BPF_F_PSEUDO_HDR = (1ULL << 4),
   BPF_F_MARK_MANGLED_0 = (1ULL << 5),
   BPF_F_MARK_ENFORCE = (1ULL << 6),
+  BPF_F_IPV6 = (1ULL << 7),
 };
 enum {
   BPF_F_TUNINFO_IPV6 = (1ULL << 0),
@@ -740,6 +780,7 @@ enum {
   BPF_RB_RING_SIZE = 1,
   BPF_RB_CONS_POS = 2,
   BPF_RB_PROD_POS = 3,
+  BPF_RB_OVERWRITE_POS = 4,
 };
 enum {
   BPF_RINGBUF_BUSY_BIT = (1U << 31),
@@ -1040,6 +1081,8 @@ struct bpf_map_info {
   __u32 btf_value_type_id;
   __u32 btf_vmlinux_id;
   __u64 map_extra;
+  __aligned_u64 hash;
+  __u32 hash_size;
 } __attribute__((aligned(8)));
 struct bpf_btf_info {
   __aligned_u64 btf;
@@ -1057,11 +1100,15 @@ struct bpf_link_info {
     struct {
       __aligned_u64 tp_name;
       __u32 tp_name_len;
+      __u32 : 32;
+      __u64 cookie;
     } raw_tracepoint;
     struct {
       __u32 attach_type;
       __u32 target_obj_id;
       __u32 target_btf_id;
+      __u32 : 32;
+      __u64 cookie;
     } tracing;
     struct {
       __u64 cgroup_id;
@@ -1128,6 +1175,7 @@ struct bpf_link_info {
           __u32 name_len;
           __u32 offset;
           __u64 cookie;
+          __u64 ref_ctr_offset;
         } uprobe;
         struct {
           __aligned_u64 func_name;
@@ -1164,6 +1212,12 @@ struct bpf_link_info {
       __u32 attach_type;
     } sockmap;
   };
+} __attribute__((aligned(8)));
+struct bpf_token_info {
+  __u64 allowed_cmds;
+  __u64 allowed_maps;
+  __u64 allowed_progs;
+  __u64 allowed_attachs;
 } __attribute__((aligned(8)));
 struct bpf_sock_addr {
   __u32 user_family;
@@ -1235,6 +1289,10 @@ enum {
   BPF_SOCK_OPS_ALL_CB_FLAGS = 0x7F,
 };
 enum {
+  SK_BPF_CB_TX_TIMESTAMPING = 1 << 0,
+  SK_BPF_CB_MASK = (SK_BPF_CB_TX_TIMESTAMPING - 1) | SK_BPF_CB_TX_TIMESTAMPING
+};
+enum {
   BPF_SOCK_OPS_VOID,
   BPF_SOCK_OPS_TIMEOUT_INIT,
   BPF_SOCK_OPS_RWND_INIT,
@@ -1251,6 +1309,11 @@ enum {
   BPF_SOCK_OPS_PARSE_HDR_OPT_CB,
   BPF_SOCK_OPS_HDR_OPT_LEN_CB,
   BPF_SOCK_OPS_WRITE_HDR_OPT_CB,
+  BPF_SOCK_OPS_TSTAMP_SCHED_CB,
+  BPF_SOCK_OPS_TSTAMP_SND_SW_CB,
+  BPF_SOCK_OPS_TSTAMP_SND_HW_CB,
+  BPF_SOCK_OPS_TSTAMP_ACK_CB,
+  BPF_SOCK_OPS_TSTAMP_SENDMSG_CB,
 };
 enum {
   BPF_TCP_ESTABLISHED = 1,
@@ -1277,6 +1340,8 @@ enum {
   TCP_BPF_SYN_IP = 1006,
   TCP_BPF_SYN_MAC = 1007,
   TCP_BPF_SOCK_OPS_CB_FLAGS = 1008,
+  SK_BPF_CB_FLAGS = 1009,
+  SK_BPF_BYPASS_PROT_MEM = 1010,
 };
 enum {
   BPF_LOAD_HDR_OPT_TCP_SYN = (1ULL << 0),
@@ -1437,6 +1502,9 @@ struct bpf_spin_lock {
 struct bpf_timer {
   __u64 __opaque[2];
 } __attribute__((aligned(8)));
+struct bpf_task_work {
+  __u64 __opaque;
+} __attribute__((aligned(8)));
 struct bpf_wq {
   __u64 __opaque[2];
 } __attribute__((aligned(8)));
@@ -1532,5 +1600,11 @@ struct bpf_iter_num {
 } __attribute__((aligned(8)));
 enum bpf_kfunc_flags {
   BPF_F_PAD_ZEROS = (1ULL << 0),
+};
+struct bpf_insn_array_value {
+  __u32 orig_off;
+  __u32 xlated_off;
+  __u32 jitted_off;
+  __u32 : 32;
 };
 #endif

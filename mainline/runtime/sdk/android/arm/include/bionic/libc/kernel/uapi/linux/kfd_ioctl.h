@@ -9,7 +9,7 @@
 #include <drm/drm.h>
 #include <linux/ioctl.h>
 #define KFD_IOCTL_MAJOR_VERSION 1
-#define KFD_IOCTL_MINOR_VERSION 17
+#define KFD_IOCTL_MINOR_VERSION 22
 struct kfd_ioctl_get_version_args {
   __u32 major_version;
   __u32 minor_version;
@@ -21,6 +21,7 @@ struct kfd_ioctl_get_version_args {
 #define KFD_IOC_QUEUE_TYPE_SDMA_BY_ENG_ID 0x4
 #define KFD_MAX_QUEUE_PERCENTAGE 100
 #define KFD_MAX_QUEUE_PRIORITY 15
+#define KFD_MIN_QUEUE_RING_SIZE 1024
 struct kfd_ioctl_create_queue_args {
   __u64 ring_base_address;
   __u64 write_pointer_address;
@@ -38,7 +39,7 @@ struct kfd_ioctl_create_queue_args {
   __u32 ctx_save_restore_size;
   __u32 ctl_stack_size;
   __u32 sdma_engine_id;
-  __u32 pad;
+  __u32 metadata_ring_size;
 };
 struct kfd_ioctl_destroy_queue_args {
   __u32 queue_id;
@@ -92,16 +93,19 @@ struct kfd_dbg_device_info_entry {
   __u32 num_xcc;
   __u32 capability;
   __u32 debug_prop;
+  __u32 capability2;
+  __u32 pad;
 };
 #define KFD_IOC_CACHE_POLICY_COHERENT 0
 #define KFD_IOC_CACHE_POLICY_NONCOHERENT 1
+#define KFD_PROC_FLAG_MFMA_HIGH_PRECISION (1 << 0)
 struct kfd_ioctl_set_memory_policy_args {
   __u64 alternate_aperture_base;
   __u64 alternate_aperture_size;
   __u32 gpu_id;
   __u32 default_policy;
   __u32 alternate_policy;
-  __u32 pad;
+  __u32 misc_process_flag;
 };
 struct kfd_ioctl_get_clock_counters_args {
   __u64 gpu_clock_counter;
@@ -334,6 +338,8 @@ enum kfd_smi_event {
   KFD_SMI_EVENT_QUEUE_EVICTION = 9,
   KFD_SMI_EVENT_QUEUE_RESTORE = 10,
   KFD_SMI_EVENT_UNMAP_FROM_GPU = 11,
+  KFD_SMI_EVENT_PROCESS_START = 12,
+  KFD_SMI_EVENT_PROCESS_END = 13,
   KFD_SMI_EVENT_ALL_PROCESS = 64
 };
 enum KFD_MIGRATE_TRIGGERS {
@@ -371,6 +377,7 @@ struct kfd_ioctl_smi_events_args {
 #define KFD_EVENT_FMT_QUEUE_EVICTION(ns,pid,node,evict_trigger) "%lld -%d %x %d\n", (ns), (pid), (node), (evict_trigger)
 #define KFD_EVENT_FMT_QUEUE_RESTORE(ns,pid,node,rescheduled) "%lld -%d %x %c\n", (ns), (pid), (node), (rescheduled)
 #define KFD_EVENT_FMT_UNMAP_FROM_GPU(ns,pid,addr,size,node,unmap_trigger) "%lld -%d @%lx(%lx) %x %d\n", (ns), (pid), (addr), (size), (node), (unmap_trigger)
+#define KFD_EVENT_FMT_PROCESS(pid,task_name) "%x %s\n", (pid), (task_name)
 enum kfd_criu_op {
   KFD_CRIU_OP_PROCESS_INFO,
   KFD_CRIU_OP_CHECKPOINT,
@@ -480,6 +487,7 @@ enum kfd_dbg_trap_address_watch_mode {
 enum kfd_dbg_trap_flags {
   KFD_DBG_TRAP_FLAG_SINGLE_MEM_OP = 1,
   KFD_DBG_TRAP_FLAG_SINGLE_ALU_OP = 2,
+  KFD_DBG_TRAP_FLAG_LDS_OUT_OF_ADDR_RANGE = 4
 };
 enum kfd_dbg_trap_exception_code {
   EC_NONE = 0,
@@ -720,6 +728,7 @@ struct kfd_ioctl_dbg_trap_args {
 #define AMDKFD_IOC_EXPORT_DMABUF AMDKFD_IOWR(0x24, struct kfd_ioctl_export_dmabuf_args)
 #define AMDKFD_IOC_RUNTIME_ENABLE AMDKFD_IOWR(0x25, struct kfd_ioctl_runtime_enable_args)
 #define AMDKFD_IOC_DBG_TRAP AMDKFD_IOWR(0x26, struct kfd_ioctl_dbg_trap_args)
+#define AMDKFD_IOC_CREATE_PROCESS AMDKFD_IO(0x27)
 #define AMDKFD_COMMAND_START 0x01
-#define AMDKFD_COMMAND_END 0x27
+#define AMDKFD_COMMAND_END 0x28
 #endif

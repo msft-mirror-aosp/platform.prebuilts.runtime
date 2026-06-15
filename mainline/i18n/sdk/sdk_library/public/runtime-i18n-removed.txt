@@ -1,0 +1,14 @@
+// Signature format: 6.0
+// - style=java
+package android.icu.util {
+
+  public abstract class Calendar implements Cloneable Comparable<android.icu.util.Calendar> java.io.Serializable {
+    field @Deprecated protected static final int BASE_FIELD_COUNT;
+  }
+
+  public class JapaneseCalendar extends android.icu.util.GregorianCalendar {
+    field @Deprecated public static final int CURRENT_ERA;
+  }
+
+}
+
