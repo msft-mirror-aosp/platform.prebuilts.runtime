@@ -217,8 +217,6 @@ enum nft_set_attributes {
   NFTA_SET_HANDLE,
   NFTA_SET_EXPR,
   NFTA_SET_EXPRESSIONS,
-  NFTA_SET_TYPE,
-  NFTA_SET_COUNT,
   __NFTA_SET_MAX
 };
 #define NFTA_SET_MAX (__NFTA_SET_MAX - 1)
@@ -501,7 +499,6 @@ enum nft_meta_keys {
   NFT_META_SDIFNAME,
   NFT_META_BRI_BROUTE,
   __NFT_META_IIFTYPE,
-  NFT_META_BRI_IIFHWADDR,
 };
 enum nft_rt_keys {
   NFT_RT_CLASSID,
@@ -920,7 +917,6 @@ enum nft_synproxy_attributes {
 enum nft_devices_attributes {
   NFTA_DEVICE_UNSPEC,
   NFTA_DEVICE_NAME,
-  NFTA_DEVICE_PREFIX,
   __NFTA_DEVICE_MAX
 };
 #define NFTA_DEVICE_MAX (__NFTA_DEVICE_MAX - 1)
@@ -963,10 +959,6 @@ enum nft_trace_attributes {
   NFTA_TRACE_NFPROTO,
   NFTA_TRACE_POLICY,
   NFTA_TRACE_PAD,
-  NFTA_TRACE_CT_ID,
-  NFTA_TRACE_CT_DIRECTION,
-  NFTA_TRACE_CT_STATUS,
-  NFTA_TRACE_CT_STATE,
   __NFTA_TRACE_MAX
 };
 #define NFTA_TRACE_MAX (__NFTA_TRACE_MAX - 1)

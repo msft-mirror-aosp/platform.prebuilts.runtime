@@ -188,7 +188,6 @@ struct btrfs_ioctl_fs_info_args {
 #define BTRFS_FEATURE_INCOMPAT_EXTENT_TREE_V2 (1ULL << 13)
 #define BTRFS_FEATURE_INCOMPAT_RAID_STRIPE_TREE (1ULL << 14)
 #define BTRFS_FEATURE_INCOMPAT_SIMPLE_QUOTA (1ULL << 16)
-#define BTRFS_FEATURE_INCOMPAT_REMAP_TREE (1ULL << 17)
 struct btrfs_ioctl_feature_flags {
   __u64 compat_flags;
   __u64 compat_ro_flags;
@@ -312,21 +311,13 @@ struct btrfs_ioctl_clone_range_args {
 };
 #define BTRFS_DEFRAG_RANGE_COMPRESS 1
 #define BTRFS_DEFRAG_RANGE_START_IO 2
-#define BTRFS_DEFRAG_RANGE_COMPRESS_LEVEL 4
-#define BTRFS_DEFRAG_RANGE_NOCOMPRESS 8
-#define BTRFS_DEFRAG_RANGE_FLAGS_SUPP (BTRFS_DEFRAG_RANGE_COMPRESS | BTRFS_DEFRAG_RANGE_COMPRESS_LEVEL | BTRFS_DEFRAG_RANGE_NOCOMPRESS | BTRFS_DEFRAG_RANGE_START_IO)
+#define BTRFS_DEFRAG_RANGE_FLAGS_SUPP (BTRFS_DEFRAG_RANGE_COMPRESS | BTRFS_DEFRAG_RANGE_START_IO)
 struct btrfs_ioctl_defrag_range_args {
   __u64 start;
   __u64 len;
   __u64 flags;
   __u32 extent_thresh;
-  union {
-    __u32 compress_type;
-    struct {
-      __u8 type;
-      __s8 level;
-    } compress;
-  };
+  __u32 compress_type;
   __u32 unused[4];
 };
 #define BTRFS_SAME_DATA_DIFFERS 1
@@ -517,10 +508,6 @@ enum btrfs_err_code {
   BTRFS_ERROR_DEV_RAID1C3_MIN_NOT_MET,
   BTRFS_ERROR_DEV_RAID1C4_MIN_NOT_MET,
 };
-#define BTRFS_SHUTDOWN_FLAGS_DEFAULT 0x0
-#define BTRFS_SHUTDOWN_FLAGS_LOGFLUSH 0x1
-#define BTRFS_SHUTDOWN_FLAGS_NOLOGFLUSH 0x2
-#define BTRFS_SHUTDOWN_FLAGS_LAST 0x3
 #define BTRFS_IOC_SNAP_CREATE _IOW(BTRFS_IOCTL_MAGIC, 1, struct btrfs_ioctl_vol_args)
 #define BTRFS_IOC_DEFRAG _IOW(BTRFS_IOCTL_MAGIC, 2, struct btrfs_ioctl_vol_args)
 #define BTRFS_IOC_RESIZE _IOW(BTRFS_IOCTL_MAGIC, 3, struct btrfs_ioctl_vol_args)
@@ -585,7 +572,6 @@ enum btrfs_err_code {
 #define BTRFS_IOC_ENCODED_READ _IOR(BTRFS_IOCTL_MAGIC, 64, struct btrfs_ioctl_encoded_io_args)
 #define BTRFS_IOC_ENCODED_WRITE _IOW(BTRFS_IOCTL_MAGIC, 64, struct btrfs_ioctl_encoded_io_args)
 #define BTRFS_IOC_SUBVOL_SYNC_WAIT _IOW(BTRFS_IOCTL_MAGIC, 65, struct btrfs_ioctl_subvol_wait)
-#define BTRFS_IOC_SHUTDOWN _IOR('X', 125, __u32)
 #ifdef __cplusplus
 }
 #endif

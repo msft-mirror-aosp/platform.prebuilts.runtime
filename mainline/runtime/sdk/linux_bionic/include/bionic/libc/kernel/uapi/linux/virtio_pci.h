@@ -7,7 +7,7 @@
 #ifndef _LINUX_VIRTIO_PCI_H
 #define _LINUX_VIRTIO_PCI_H
 #include <linux/types.h>
-#include <linux/const.h>
+#include <linux/kernel.h>
 #ifndef VIRTIO_PCI_NO_LEGACY
 #define VIRTIO_PCI_HOST_FEATURES 0
 #define VIRTIO_PCI_GUEST_FEATURES 4
@@ -129,7 +129,6 @@ struct virtio_pci_cfg_cap {
 #define VIRTIO_ADMIN_STATUS_OK 0
 #define VIRTIO_ADMIN_CMD_LIST_QUERY 0x0
 #define VIRTIO_ADMIN_CMD_LIST_USE 0x1
-#define VIRTIO_ADMIN_GROUP_TYPE_SELF 0x0
 #define VIRTIO_ADMIN_GROUP_TYPE_SRIOV 0x1
 #define VIRTIO_ADMIN_CMD_LEGACY_COMMON_CFG_WRITE 0x2
 #define VIRTIO_ADMIN_CMD_LEGACY_COMMON_CFG_READ 0x3

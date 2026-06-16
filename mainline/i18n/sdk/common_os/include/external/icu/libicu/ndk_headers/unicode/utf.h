@@ -17,8 +17,6 @@
 */
 
 /**
- * @addtogroup icu4c ICU4C
- * @{
  * \file
  * \brief C API: Code point macros
  *
@@ -112,7 +110,7 @@
  * Compound statements (curly braces {}) must be used  for if-else-while... 
  * bodies and all macro statements should be terminated with semicolon.
  *
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 
 #ifndef __UTF_H__
@@ -123,42 +121,11 @@
 
 /* single-code point definitions -------------------------------------------- */
 
-#ifndef U_HIDE_DRAFT_API
-
-/**
- * Is c a Unicode code point U+0000..U+10FFFF?
- * https://www.unicode.org/glossary/#code_point
- *
- * @param c 32-bit code point
- * @return true or false
- * \xrefitem draft "Draft" "Draft List" This API may be changed in the future versions and was introduced in ICU 78
- * @see AllCodePoints
- * @see U_IS_SCALAR_VALUE
- */
-#define U_IS_CODE_POINT(c) ((uint32_t)(c)<=0x10ffff)
-
-/**
- * Is c a Unicode scalar value, that is, a non-surrogate code point?
- * Only scalar values can be represented in well-formed UTF-8/16/32.
- * https://www.unicode.org/glossary/#unicode_scalar_value
- *
- * @param c 32-bit code point
- * @return true or false
- * \xrefitem draft "Draft" "Draft List" This API may be changed in the future versions and was introduced in ICU 78
- * @see AllScalarValues
- * @see U_IS_CODE_POINT
- */
-#define U_IS_SCALAR_VALUE(c) ((uint32_t)(c)<0xd800 || (0xe000<=(c) && (c)<=0x10ffff))
-
-#endif  // U_HIDE_DRAFT_API
-
 /**
  * Is this code point a Unicode noncharacter?
- * https://www.unicode.org/glossary/#noncharacter
- *
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 #define U_IS_UNICODE_NONCHAR(c) \
     ((c)>=0xfdd0 && \
@@ -179,17 +146,17 @@
  *
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 #define U_IS_UNICODE_CHAR(c) \
     ((uint32_t)(c)<0xd800 || \
-        (0xe000<=(c) && (c)<=0x10ffff && !U_IS_UNICODE_NONCHAR(c)))
+        (0xdfff<(c) && (c)<=0x10ffff && !U_IS_UNICODE_NONCHAR(c)))
 
 /**
  * Is this code point a BMP code point (U+0000..U+ffff)?
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.8
+ * @stable ICU 2.8
  */
 #define U_IS_BMP(c) ((uint32_t)(c)<=0xffff)
 
@@ -197,7 +164,7 @@
  * Is this code point a supplementary code point (U+10000..U+10ffff)?
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.8
+ * @stable ICU 2.8
  */
 #define U_IS_SUPPLEMENTARY(c) ((uint32_t)((c)-0x10000)<=0xfffff)
  
@@ -205,7 +172,7 @@
  * Is this code point a lead surrogate (U+d800..U+dbff)?
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 #define U_IS_LEAD(c) (((c)&0xfffffc00)==0xd800)
 
@@ -213,7 +180,7 @@
  * Is this code point a trail surrogate (U+dc00..U+dfff)?
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 #define U_IS_TRAIL(c) (((c)&0xfffffc00)==0xdc00)
 
@@ -221,7 +188,7 @@
  * Is this code point a surrogate (U+d800..U+dfff)?
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 #define U_IS_SURROGATE(c) (((c)&0xfffff800)==0xd800)
 
@@ -230,7 +197,7 @@
  * is it a lead surrogate?
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 2.4
+ * @stable ICU 2.4
  */
 #define U_IS_SURROGATE_LEAD(c) (((c)&0x400)==0)
 
@@ -239,7 +206,7 @@
  * is it a trail surrogate?
  * @param c 32-bit code point
  * @return true or false
- * \xrefitem stable "Stable" "Stable List" ICU 4.2
+ * @stable ICU 4.2
  */
 #define U_IS_SURROGATE_TRAIL(c) (((c)&0x400)!=0)
 
@@ -256,5 +223,3 @@
 #endif  /* !U_NO_DEFAULT_INCLUDE_UTF_HEADERS */
 
 #endif  /* __UTF_H__ */
-
-/** @} */ // addtogroup

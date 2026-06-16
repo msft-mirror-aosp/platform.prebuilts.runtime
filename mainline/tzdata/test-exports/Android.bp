@@ -6,23 +6,24 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-apex_contributions_defaults {
-    name: "tzdata-module-test-exports.contributions",
-    contents: ["prebuilt_tzdata-testing"],
-}
-
 java_import {
     name: "tzdata-testing",
     prefer: false,
     visibility: ["//visibility:public"],
     apex_available: ["//apex_available:platform"],
-    licenses: ["tzdata-module-test-exports_Android-Apache-2.0"],
+    licenses: ["tzdata-module-test-exports_system_timezone_license"],
     jars: ["java/tzdata-testing.jar"],
 }
 
 license {
-    name: "tzdata-module-test-exports_Android-Apache-2.0",
+    name: "tzdata-module-test-exports_system_timezone_license",
     visibility: ["//visibility:private"],
-    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
-    license_text: ["licenses/build/soong/licenses/LICENSE"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-Unicode-DFS",
+        "legacy_notice",
+        "legacy_unencumbered",
+    ],
 }

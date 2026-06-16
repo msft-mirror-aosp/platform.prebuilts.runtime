@@ -8,10 +8,9 @@
 #define _UAPI_ASM_RISCV_SIGCONTEXT_H
 #include <asm/ptrace.h>
 #define RISCV_V_MAGIC 0x53465457
-#define RISCV_ZICFISS_MAGIC 0x9487
 #define END_MAGIC 0x0
 #define END_HDR_SIZE 0x0
-#ifndef __ASSEMBLER__
+#ifndef __ASSEMBLY__
 struct __sc_riscv_v_state {
   struct __riscv_v_ext_state v_state;
 } __attribute__((aligned(16)));

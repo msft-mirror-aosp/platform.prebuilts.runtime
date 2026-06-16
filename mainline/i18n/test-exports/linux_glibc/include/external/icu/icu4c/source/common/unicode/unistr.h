@@ -33,7 +33,6 @@
 #if U_SHOW_CPLUSPLUS_API
 
 #include <cstddef>
-#include <string_view>
 #include "unicode/char16ptr.h"
 #include "unicode/rep.h"
 #include "unicode/std_string.h"
@@ -45,10 +44,9 @@ struct UConverter;          // unicode/ucnv.h
 #ifndef USTRING_H
 /**
  * \ingroup ustring_ustrlen
- * @param s Pointer to sequence of UChars.
- * @return Length of sequence.
  */
-U_CAPI int32_t U_EXPORT2 u_strlen(const UChar *s);
+U_CAPI int32_t U_EXPORT2
+u_strlen(const UChar *s);
 #endif
 
 U_NAMESPACE_BEGIN
@@ -98,19 +96,16 @@ class UnicodeStringAppendable;  // unicode/appendable.h
 #define US_INV icu::UnicodeString::kInvariant
 
 /**
- * \def UNICODE_STRING
- * Obsolete macro approximating UnicodeString literals.
+ * Unicode String literals in C++.
  *
- * Prior to the availability of C++11 and u"UTF-16 string literals",
- * this macro was provided for portability and efficiency when
+ * Note: these macros are not recommended for new code.
+ * Prior to the availability of C++11 and u"unicode string literals",
+ * these macros were provided for portability and efficiency when
  * initializing UnicodeStrings from literals.
  *
- * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
- * length determination:
- * \code
- * UnicodeString str(u"literal");
- * if (str == u"other literal") { ... }
- * \endcode
+ * They work only for strings that contain "invariant characters", i.e.,
+ * only latin letters, digits, and some punctuation.
+ * See utypes.h for details.
  *
  * The string parameter must be a C string literal.
  * The length of the string, not including the terminating
@@ -125,12 +120,16 @@ class UnicodeStringAppendable;  // unicode/appendable.h
 
 /**
  * Unicode String literals in C++.
- * Obsolete macro approximating UnicodeString literals.
- * See UNICODE_STRING.
+ * Dependent on the platform properties, different UnicodeString
+ * constructors should be used to create a UnicodeString object from
+ * a string literal.
+ * The macros are defined for improved performance.
+ * They work only for strings that contain "invariant characters", i.e.,
+ * only latin letters, digits, and some punctuation.
+ * See utypes.h for details.
  *
  * The string parameter must be a C string literal.
  * @stable ICU 2.0
- * @see UNICODE_STRING
  */
 #define UNICODE_STRING_SIMPLE(cs) UNICODE_STRING(cs, -1)
 
@@ -215,10 +214,6 @@ class UnicodeStringAppendable;  // unicode/appendable.h
  *
  * The UnicodeString equivalent of std::string’s clear() is remove().
  *
- * Starting with ICU 78, a UnicodeString is a C++ "range" of char16_t code units.
- * utfStringCodePoints() and unsafeUTFStringCodePoints() can be used to iterate over
- * the code points.
- *
  * A UnicodeString may "alias" an external array of characters
  * (that is, point to it, rather than own the array)
  * whose lifetime must then at least match the lifetime of the aliasing object.
@@ -257,7 +252,7 @@ class UnicodeStringAppendable;  // unicode/appendable.h
  *   target object, e.g., calling str.append(str), an extra copy may take place
  *   to ensure safety.
  * - If primitive string pointer values (e.g., const char16_t * or char *)
- *   for input strings are nullptr, then those input string parameters are treated
+ *   for input strings are NULL, then those input string parameters are treated
  *   as if they pointed to an empty string.
  *   However, this is *not* the case for char * parameters for charset names
  *   or other IDs.
@@ -293,17 +288,12 @@ class UnicodeStringAppendable;  // unicode/appendable.h
  * [User Guide Strings chapter](https://unicode-org.github.io/icu/userguide/strings#maximizing-performance-with-the-unicodestring-storage-model).
  *
  * @see utf.h
- * @see utfiterator.h
- * @see utfStringCodePoints
- * @see unsafeUTFStringCodePoints
  * @see CharacterIterator
  * @stable ICU 2.0
  */
 class U_COMMON_API UnicodeString : public Replaceable
 {
 public:
-  /** C++ boilerplate @internal */
-  using value_type = char16_t;
 
   /**
    * Constant to be used in the UnicodeString(char *, int32_t, EInvariant) constructor
@@ -334,29 +324,7 @@ public:
    * false otherwise.
    * @stable ICU 2.0
    */
-  inline bool operator== (const UnicodeString& text) const;
-
-  /**
-   * Equality operator. Performs only bitwise comparison with `text`
-   * which is, or which is implicitly convertible to,
-   * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view.
-   *
-   * For performance, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str = ...;
-   * if (str == u"literal") { ... }
-   * \endcode
-   * @param text The string view to compare to this string.
-   * @return true if `text` contains the same characters as this one, false otherwise.
-   * @stable ICU 76
-   */
-  template<typename S, typename = std::enable_if_t<ConvertibleToU16StringView<S>>>
-  inline bool operator==(const S &text) const {
-    std::u16string_view sv(internal::toU16StringView(text));
-    uint32_t len;  // unsigned to avoid a compiler warning
-    return !isBogus() && (len = length()) == sv.length() && doEquals(sv.data(), len);
-  }
+  inline UBool operator== (const UnicodeString& text) const;
 
   /**
    * Inequality operator. Performs only bitwise comparison.
@@ -365,29 +333,7 @@ public:
    * true otherwise.
    * @stable ICU 2.0
    */
-  inline bool operator!= (const UnicodeString& text) const;
-
-  /**
-   * Inequality operator. Performs only bitwise comparison with `text`
-   * which is, or which is implicitly convertible to,
-   * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view.
-   *
-   * For performance, you can use std::u16string_view literals with compile-time
-   * length determination:
-   * \code
-   * #include &lt;string_view&gt;
-   * using namespace std::string_view_literals;
-   * UnicodeString str = ...;
-   * if (str != u"literal"sv) { ... }
-   * \endcode
-   * @param text The string view to compare to this string.
-   * @return false if `text` contains the same characters as this one, true otherwise.
-   * @stable ICU 76
-   */
-  template<typename S, typename = std::enable_if_t<ConvertibleToU16StringView<S>>>
-  inline bool operator!=(const S &text) const {
-    return !operator==(text);
-  }
+  inline UBool operator!= (const UnicodeString& text) const;
 
   /**
    * Greater than operator. Performs only bitwise comparison.
@@ -1579,7 +1525,7 @@ public:
    */
   virtual void extractBetween(int32_t start,
               int32_t limit,
-              UnicodeString& target) const override;
+              UnicodeString& target) const;
 
   /**
    * Copy the characters in the range
@@ -1595,10 +1541,10 @@ public:
    *
    * @param start offset of first character which will be copied
    * @param startLength the number of characters to extract
-   * @param target the target buffer for extraction, can be nullptr
+   * @param target the target buffer for extraction, can be NULL
    *               if targetLength is 0
    * @param targetCapacity the length of the target buffer
-   * @param inv Signature-distinguishing parameter, use US_INV.
+   * @param inv Signature-distinguishing paramater, use US_INV.
    * @return the output string length, not including the terminating NUL
    * @stable ICU 3.2
    */
@@ -1624,7 +1570,7 @@ public:
    * @param startLength the number of characters to extract
    * @param target the target buffer for extraction
    * @param targetLength the length of the target buffer
-   * If `target` is nullptr, then the number of bytes required for
+   * If `target` is NULL, then the number of bytes required for
    * `target` is returned.
    * @return the output string length, not including the terminating NUL
    * @stable ICU 2.0
@@ -1657,16 +1603,16 @@ public:
    * If `codepage` is an empty string (`""`),
    * then a simple conversion is performed on the codepage-invariant
    * subset ("invariant characters") of the platform encoding. See utypes.h.
-   * If `target` is nullptr, then the number of bytes required for
+   * If `target` is NULL, then the number of bytes required for
    * `target` is returned. It is assumed that the target is big enough
    * to fit all of the characters.
    * @return the output string length, not including the terminating NUL
    * @stable ICU 2.0
    */
   inline int32_t extract(int32_t start,
-                         int32_t startLength,
-                         char* target,
-                         const char* codepage = nullptr) const;
+                 int32_t startLength,
+                 char *target,
+                 const char *codepage = 0) const;
 
   /**
    * Copy the characters in the range
@@ -1692,7 +1638,7 @@ public:
    * If `codepage` is an empty string (`""`),
    * then a simple conversion is performed on the codepage-invariant
    * subset ("invariant characters") of the platform encoding. See utypes.h.
-   * If `target` is nullptr, then the number of bytes required for
+   * If `target` is NULL, then the number of bytes required for
    * `target` is returned.
    * @return the output string length, not including the terminating NUL
    * @stable ICU 2.0
@@ -1710,10 +1656,10 @@ public:
    * This function avoids the overhead of opening and closing a converter if
    * multiple strings are extracted.
    *
-   * @param dest destination string buffer, can be nullptr if destCapacity==0
+   * @param dest destination string buffer, can be NULL if destCapacity==0
    * @param destCapacity the number of chars available at dest
    * @param cnv the converter object to be used (ucnv_resetFromUnicode() will be called),
-   *        or nullptr for the default converter
+   *        or NULL for the default converter
    * @param errorCode normal ICU error code
    * @return the length of the output string, not counting the terminating NUL;
    *         if the length is greater than destCapacity, then the string will not fit
@@ -1772,8 +1718,7 @@ public:
    * Unpaired surrogates are replaced with U+FFFD.
    * Calls toUTF8().
    *
-   * @tparam StringClass A std::string or a std::u8string (or a compatible type)
-   * @param result A std::string or a std::u8string (or a compatible object)
+   * @param result A standard string (or a compatible object)
    *        to which the UTF-8 version of the string is appended.
    * @return The string object.
    * @stable ICU 4.2
@@ -1786,33 +1731,12 @@ public:
     return result;
   }
 
-#ifndef U_HIDE_DRAFT_API
-  /**
-   * Convert the UnicodeString to a UTF-8 string.
-   * Unpaired surrogates are replaced with U+FFFD.
-   * Calls toUTF8().
-   *
-   * @tparam StringClass A std::string or a std::u8string (or a compatible type)
-   * @return A std::string or a std::u8string (or a compatible object)
-   *        with the UTF-8 version of the string.
-   * @draft ICU 78
-   * @see toUTF8
-   */
-  template<typename StringClass>
-  StringClass toUTF8String() const {
-    StringClass result;
-    StringByteSink<StringClass> sbs(&result, length());
-    toUTF8(sbs);
-    return result;
-  }
-#endif  // U_HIDE_DRAFT_API
-
   /**
    * Convert the UnicodeString to UTF-32.
    * Unpaired surrogates are replaced with U+FFFD.
    * Calls u_strToUTF32WithSub().
    *
-   * @param utf32 destination string buffer, can be nullptr if capacity==0
+   * @param utf32 destination string buffer, can be NULL if capacity==0
    * @param capacity the number of UChar32s available at utf32
    * @param errorCode Standard ICU error code. Its input value must
    *                  pass the U_SUCCESS() test, or else the function returns
@@ -1834,7 +1758,7 @@ public:
    * @see countChar32
    * @stable ICU 2.0
    */
-  inline int32_t length() const;
+  inline int32_t length(void) const;
 
   /**
    * Count Unicode code points in the length char16_t code units of the string.
@@ -1883,7 +1807,7 @@ public:
    * @return true if this string contains 0 characters, false otherwise.
    * @stable ICU 2.0
    */
-  inline UBool isEmpty() const;
+  inline UBool isEmpty(void) const;
 
   /**
    * Return the capacity of the internal buffer of the UnicodeString object.
@@ -1894,7 +1818,7 @@ public:
    * @see getBuffer
    * @stable ICU 2.0
    */
-  inline int32_t getCapacity() const;
+  inline int32_t getCapacity(void) const;
 
   /* Other operations */
 
@@ -1903,57 +1827,22 @@ public:
    * @return The hash code of this UnicodeString.
    * @stable ICU 2.0
    */
-  inline int32_t hashCode() const;
+  inline int32_t hashCode(void) const;
 
   /**
    * Determine if this object contains a valid string.
    * A bogus string has no value. It is different from an empty string,
    * although in both cases isEmpty() returns true and length() returns 0.
    * setToBogus() and isBogus() can be used to indicate that no string value is available.
-   * For a bogus string, getBuffer() and getTerminatedBuffer() return nullptr, and
+   * For a bogus string, getBuffer() and getTerminatedBuffer() return NULL, and
    * length() returns 0.
    *
    * @return true if the string is bogus/invalid, false otherwise
    * @see setToBogus()
    * @stable ICU 2.0
    */
-  inline UBool isBogus() const;
+  inline UBool isBogus(void) const;
 
-#ifndef U_HIDE_DRAFT_API
-private:
-  // These type aliases are private; there is no guarantee that they will remain
-  // aliases to the same types in subsequent versions of ICU.
-  // Note that whether `std::u16string_view::const_iterator` is a pointer or a
-  // class that models contiguous_iterator is platform-dependent.
-  using unspecified_iterator = std::u16string_view::const_iterator;
-  using unspecified_reverse_iterator = std::u16string_view::const_reverse_iterator;
-
-public:
-  /**
-   * @return an iterator to the first code unit in this string.
-   *     The iterator may be a pointer or a contiguous-iterator object.
-   * @draft ICU 78
-   */
-  unspecified_iterator begin() const { return std::u16string_view(*this).begin(); }
-  /**
-   * @return an iterator to just past the last code unit in this string.
-   *     The iterator may be a pointer or a contiguous-iterator object.
-   * @draft ICU 78
-   */
-  unspecified_iterator end() const { return std::u16string_view(*this).end(); }
-  /**
-   * @return a reverse iterator to the last code unit in this string.
-   *     The iterator may be a pointer or a contiguous-iterator object.
-   * @draft ICU 78
-   */
-  unspecified_reverse_iterator rbegin() const { return std::u16string_view(*this).rbegin(); }
-  /**
-   * @return a reverse iterator to just before the first code unit in this string.
-   *     The iterator may be a pointer or a contiguous-iterator object.
-   * @draft ICU 78
-   */
-  unspecified_reverse_iterator rend() const { return std::u16string_view(*this).rend(); }
-#endif  // U_HIDE_DRAFT_API
 
   //========================================
   // Write operations
@@ -2009,22 +1898,6 @@ public:
   UnicodeString &fastCopyFrom(const UnicodeString &src);
 
   /**
-   * Assignment operator. Replaces the characters in this UnicodeString
-   * with a copy of the characters from the `src`
-   * which is, or which is implicitly convertible to,
-   * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view.
-   *
-   * @param src The string view containing the characters to copy.
-   * @return a reference to this
-   * @stable ICU 76
-   */
-  template<typename S, typename = std::enable_if_t<ConvertibleToU16StringView<S>>>
-  inline UnicodeString &operator=(const S &src) {
-    unBogus();
-    return doReplace(0, length(), internal::toU16StringView(src));
-  }
-
-  /**
    * Move assignment operator; might leave src in bogus state.
    * This string will have the same contents and state that the source string had.
    * The behavior is undefined if *this and src are the same object.
@@ -2032,14 +1905,14 @@ public:
    * @return *this
    * @stable ICU 56
    */
-  UnicodeString &operator=(UnicodeString &&src) noexcept;
+  UnicodeString &operator=(UnicodeString &&src) U_NOEXCEPT;
 
   /**
    * Swap strings.
    * @param other other string
    * @stable ICU 56
    */
-  void swap(UnicodeString &other) noexcept;
+  void swap(UnicodeString &other) U_NOEXCEPT;
 
   /**
    * Non-member UnicodeString swap function.
@@ -2048,7 +1921,7 @@ public:
    * @stable ICU 56
    */
   friend inline void U_EXPORT2
-  swap(UnicodeString &s1, UnicodeString &s2) noexcept {
+  swap(UnicodeString &s1, UnicodeString &s2) U_NOEXCEPT {
     s1.swap(s2);
   }
 
@@ -2198,7 +2071,7 @@ public:
    *
    * A bogus string has no value. It is different from an empty string.
    * It can be used to indicate that no string value is available.
-   * getBuffer() and getTerminatedBuffer() return nullptr, and
+   * getBuffer() and getTerminatedBuffer() return NULL, and
    * length() returns 0.
    *
    * This utility function is used throughout the UnicodeString
@@ -2274,21 +2147,6 @@ public:
   inline UnicodeString& operator+= (const UnicodeString& srcText);
 
   /**
-   * Append operator. Appends the characters in `src`
-   * which is, or which is implicitly convertible to,
-   * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view,
-   * to the UnicodeString object.
-   *
-   * @param src the source for the new characters
-   * @return a reference to this
-   * @stable ICU 76
-   */
-  template<typename S, typename = std::enable_if_t<ConvertibleToU16StringView<S>>>
-  inline UnicodeString& operator+=(const S &src) {
-    return doAppend(internal::toU16StringView(src));
-  }
-
-  /**
    * Append the characters
    * in `srcText` in the range
    * [`srcStart`, `srcStart + srcLength`) to the
@@ -2333,8 +2191,8 @@ public:
             int32_t srcLength);
 
   /**
-   * Append the characters in `srcChars` to the UnicodeString object.
-   * `srcChars` is not modified.
+   * Append the characters in `srcChars` to the UnicodeString object
+   * at offset `start`. `srcChars` is not modified.
    * @param srcChars the source for the new characters
    * @param srcLength the number of Unicode characters in `srcChars`;
    *                  can be -1 if `srcChars` is NUL-terminated
@@ -2343,21 +2201,6 @@ public:
    */
   inline UnicodeString& append(ConstChar16Ptr srcChars,
             int32_t srcLength);
-
-  /**
-   * Appends the characters in `src`
-   * which is, or which is implicitly convertible to,
-   * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view,
-   * to the UnicodeString object.
-   *
-   * @param src the source for the new characters
-   * @return a reference to this
-   * @stable ICU 76
-   */
-  template<typename S, typename = std::enable_if_t<ConvertibleToU16StringView<S>>>
-  inline UnicodeString& append(const S &src) {
-    return doAppend(internal::toU16StringView(src));
-  }
 
   /**
    * Append the code unit `srcChar` to the UnicodeString object.
@@ -2375,16 +2218,6 @@ public:
    */
   UnicodeString& append(UChar32 srcChar);
 
-#ifndef U_HIDE_DRAFT_API
-  /**
-   * Appends the code unit `c` to the UnicodeString object.
-   * Same as append(c) except does not return *this.
-   *
-   * @param c the code unit to append
-   * @draft ICU 78
-   */
-  inline void push_back(char16_t c) { append(c); }
-#endif  // U_HIDE_DRAFT_API
 
   /* Insert operations */
 
@@ -2622,14 +2455,14 @@ public:
    */
   virtual void handleReplaceBetween(int32_t start,
                                     int32_t limit,
-                                    const UnicodeString& text) override;
+                                    const UnicodeString& text);
 
   /**
    * Replaceable API
    * @return true if it has MetaData
    * @stable ICU 2.4
    */
-  virtual UBool hasMetaData() const override;
+  virtual UBool hasMetaData() const;
 
   /**
    * Copy a substring of this object, retaining attribute (out-of-band)
@@ -2644,7 +2477,7 @@ public:
    * dest >= limit`.
    * @stable ICU 2.0
    */
-  virtual void copy(int32_t start, int32_t limit, int32_t dest) override;
+  virtual void copy(int32_t start, int32_t limit, int32_t dest);
 
   /* Search and replace operations */
 
@@ -2723,7 +2556,7 @@ public:
    * @stable ICU 2.0
    */
   inline UnicodeString& remove(int32_t start,
-                               int32_t length = static_cast<int32_t>(INT32_MAX));
+                               int32_t length = (int32_t)INT32_MAX);
 
   /**
    * Remove the characters in the range
@@ -2734,7 +2567,7 @@ public:
    * @stable ICU 2.0
    */
   inline UnicodeString& removeBetween(int32_t start,
-                                      int32_t limit = static_cast<int32_t>(INT32_MAX));
+                                      int32_t limit = (int32_t)INT32_MAX);
 
   /**
    * Retain only the characters in the range
@@ -2790,7 +2623,8 @@ public:
    * @return a reference to this
    * @stable ICU 2.0
    */
-  UnicodeString& trim();
+  UnicodeString& trim(void);
+
 
   /* Miscellaneous operations */
 
@@ -2799,7 +2633,7 @@ public:
    * @return a reference to this
    * @stable ICU 2.0
    */
-  inline UnicodeString& reverse();
+  inline UnicodeString& reverse(void);
 
   /**
    * Reverse the range [`start`, `start + length`) in
@@ -2818,7 +2652,7 @@ public:
    * @return A reference to this.
    * @stable ICU 2.0
    */
-  UnicodeString& toUpper();
+  UnicodeString& toUpper(void);
 
   /**
    * Convert the characters in this to UPPER CASE following the conventions of
@@ -2835,7 +2669,7 @@ public:
    * @return A reference to this.
    * @stable ICU 2.0
    */
-  UnicodeString& toLower();
+  UnicodeString& toLower(void);
 
   /**
    * Convert the characters in this to lower case following the conventions of
@@ -2860,8 +2694,8 @@ public:
    * styles, using rules and dictionaries beyond the standard iterators.
    * It may be more efficient to always provide an iterator to avoid
    * opening and closing one for each string.
-   * If the break iterator passed in is null, the default Unicode algorithm
-   * will be used to determine the titlecase positions.
+   * The standard titlecase iterator for the root locale implements the
+   * algorithm of Unicode TR 21.
    *
    * This function uses only the setText(), first() and next() methods of the
    * provided break iterator.
@@ -2888,8 +2722,8 @@ public:
    * styles, using rules and dictionaries beyond the standard iterators.
    * It may be more efficient to always provide an iterator to avoid
    * opening and closing one for each string.
-   * If the break iterator passed in is null, the default Unicode algorithm
-   * will be used to determine the titlecase positions.
+   * The standard titlecase iterator for the root locale implements the
+   * algorithm of Unicode TR 21.
    *
    * This function uses only the setText(), first() and next() methods of the
    * provided break iterator.
@@ -2917,8 +2751,8 @@ public:
    * styles, using rules and dictionaries beyond the standard iterators.
    * It may be more efficient to always provide an iterator to avoid
    * opening and closing one for each string.
-   * If the break iterator passed in is null, the default Unicode algorithm
-   * will be used to determine the titlecase positions.
+   * The standard titlecase iterator for the root locale implements the
+   * algorithm of Unicode TR 21.
    *
    * This function uses only the setText(), first() and next() methods of the
    * provided break iterator.
@@ -2932,6 +2766,7 @@ public:
    * @param options   Options bit set, usually 0. See U_TITLECASE_NO_LOWERCASE,
    *                  U_TITLECASE_NO_BREAK_ADJUSTMENT, U_TITLECASE_ADJUST_TO_CASED,
    *                  U_TITLECASE_WHOLE_STRING, U_TITLECASE_SENTENCES.
+   * @param options Options bit set, see ucasemap_open().
    * @return A reference to this.
    * @stable ICU 3.8
    */
@@ -3092,35 +2927,6 @@ public:
    */
   const char16_t *getTerminatedBuffer();
 
-  /**
-   * Converts to a std::u16string_view.
-   *
-   * @return a string view of the contents of this string
-   * @stable ICU 76
-   */
-  inline operator std::u16string_view() const {
-    return {getBuffer(), static_cast<std::u16string_view::size_type>(length())};
-  }
-
-#if U_SIZEOF_WCHAR_T==2 || defined(U_IN_DOXYGEN)
-  /**
-   * Converts to a std::wstring_view.
-   *
-   * Note: This should remain draft until C++ standard plans
-   * about char16_t vs. wchar_t become clearer.
-   *
-   * @return a string view of the contents of this string
-   * @stable ICU 76
-   */
-  inline operator std::wstring_view() const {
-    const char16_t *p = getBuffer();
-#ifdef U_ALIASING_BARRIER
-    U_ALIASING_BARRIER(p);
-#endif
-    return { reinterpret_cast<const wchar_t *>(p), (std::wstring_view::size_type)length() };
-  }
-#endif  // U_SIZEOF_WCHAR_T
-
   //========================================
   // Constructors
   //========================================
@@ -3165,32 +2971,19 @@ public:
    */
   UNISTR_FROM_CHAR_EXPLICIT UnicodeString(UChar32 ch);
 
-#ifdef U_HIDE_DRAFT_API
   /**
    * char16_t* constructor.
    *
    * It is recommended to mark this constructor "explicit" by
    * `-DUNISTR_FROM_STRING_EXPLICIT=explicit`
    * on the compiler command line or similar.
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
-   *
    * @param text The characters to place in the UnicodeString.  `text`
-   * must be NUL (U+0000) terminated.
+   * must be NULL (U+0000) terminated.
    * @stable ICU 2.0
    */
-  UNISTR_FROM_STRING_EXPLICIT UnicodeString(const char16_t *text) :
-      UnicodeString(text, -1) {}
-#endif  // U_HIDE_DRAFT_API
+  UNISTR_FROM_STRING_EXPLICIT UnicodeString(const char16_t *text);
 
-#if !U_CHAR16_IS_TYPEDEF && \
-    (defined(U_HIDE_DRAFT_API) || (defined(_LIBCPP_VERSION) && _LIBCPP_VERSION >= 180000))
+#if !U_CHAR16_IS_TYPEDEF
   /**
    * uint16_t * constructor.
    * Delegates to UnicodeString(const char16_t *).
@@ -3198,23 +2991,14 @@ public:
    * It is recommended to mark this constructor "explicit" by
    * `-DUNISTR_FROM_STRING_EXPLICIT=explicit`
    * on the compiler command line or similar.
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
-   *
    * @param text NUL-terminated UTF-16 string
    * @stable ICU 59
    */
   UNISTR_FROM_STRING_EXPLICIT UnicodeString(const uint16_t *text) :
-      UnicodeString(ConstChar16Ptr(text), -1) {}
+      UnicodeString(ConstChar16Ptr(text)) {}
 #endif
 
-#if defined(U_HIDE_DRAFT_API) && (U_SIZEOF_WCHAR_T==2 || defined(U_IN_DOXYGEN))
+#if U_SIZEOF_WCHAR_T==2 || defined(U_IN_DOXYGEN)
   /**
    * wchar_t * constructor.
    * (Only defined if U_SIZEOF_WCHAR_T==2.)
@@ -3223,20 +3007,11 @@ public:
    * It is recommended to mark this constructor "explicit" by
    * `-DUNISTR_FROM_STRING_EXPLICIT=explicit`
    * on the compiler command line or similar.
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
-   *
    * @param text NUL-terminated UTF-16 string
    * @stable ICU 59
    */
   UNISTR_FROM_STRING_EXPLICIT UnicodeString(const wchar_t *text) :
-      UnicodeString(ConstChar16Ptr(text), -1) {}
+      UnicodeString(ConstChar16Ptr(text)) {}
 #endif
 
   /**
@@ -3253,15 +3028,6 @@ public:
 
   /**
    * char16_t* constructor.
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
-   *
    * @param text The characters to place in the UnicodeString.
    * @param textLength The number of Unicode characters in `text`
    * to copy.
@@ -3274,15 +3040,6 @@ public:
   /**
    * uint16_t * constructor.
    * Delegates to UnicodeString(const char16_t *, int32_t).
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
-   *
    * @param text UTF-16 string
    * @param textLength string length
    * @stable ICU 59
@@ -3296,16 +3053,7 @@ public:
    * wchar_t * constructor.
    * (Only defined if U_SIZEOF_WCHAR_T==2.)
    * Delegates to UnicodeString(const char16_t *, int32_t).
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
-   *
-   * @param text UTF-16 string
+   * @param text NUL-terminated UTF-16 string
    * @param textLength string length
    * @stable ICU 59
    */
@@ -3323,24 +3071,6 @@ public:
   inline UnicodeString(const std::nullptr_t text, int32_t textLength);
 
   /**
-   * Constructor from `text`
-   * which is, or which is implicitly convertible to,
-   * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view.
-   * The string is bogus if the string view is too long.
-   *
-   * If you need a UnicodeString but need not copy the string view contents,
-   * then you can call the UnicodeString::readOnlyAlias() function instead of this constructor.
-   *
-   * @param text UTF-16 string
-   * @stable ICU 76
-   */
-  template<typename S, typename = std::enable_if_t<ConvertibleToU16StringView<S>>>
-  UNISTR_FROM_STRING_EXPLICIT UnicodeString(const S &text) {
-    fUnion.fFields.fLengthAndFlags = kShortString;
-    doAppend(internal::toU16StringViewNullable(text));
-  }
-
-  /**
    * Readonly-aliasing char16_t* constructor.
    * The text will be used for the UnicodeString object, but
    * it will not be released when the UnicodeString is destroyed.
@@ -3353,14 +3083,6 @@ public:
    * or the assignment operator, the text will be copied.
    * When using fastCopyFrom(), the text will be aliased again,
    * so that both strings then alias the same readonly-text.
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString alias = UnicodeString::readOnlyAlias(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
    *
    * @param isTerminated specifies if `text` is `NUL`-terminated.
    *                     This must be true if `textLength==-1`.
@@ -3440,14 +3162,8 @@ public:
    *
    * For ASCII (really "invariant character") strings it is more efficient to use
    * the constructor that takes a US_INV (for its enum EInvariant).
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
+   * For ASCII (invariant-character) string literals, see UNICODE_STRING and
+   * UNICODE_STRING_SIMPLE.
    *
    * It is recommended to mark this constructor "explicit" by
    * `-DUNISTR_FROM_STRING_EXPLICIT=explicit`
@@ -3455,6 +3171,8 @@ public:
    * @param codepageData an array of bytes, null-terminated,
    *                     in the platform's default codepage.
    * @stable ICU 2.0
+   * @see UNICODE_STRING
+   * @see UNICODE_STRING_SIMPLE
    */
   UNISTR_FROM_STRING_EXPLICIT UnicodeString(const char *codepageData);
 
@@ -3527,7 +3245,7 @@ public:
    * @param src input codepage string
    * @param srcLength length of the input string, can be -1 for NUL-terminated strings
    * @param cnv converter object (ucnv_resetToUnicode() will be called),
-   *        can be nullptr for the default converter
+   *        can be NULL for the default converter
    * @param errorCode normal ICU error code
    * @stable ICU 2.0
    */
@@ -3554,18 +3272,9 @@ public:
    *       // use ustr ...
    *     }
    * \endcode
-   *
-   * Note, for string literals:
-   * Since C++17 and ICU 76, you can use UTF-16 string literals with compile-time
-   * length determination:
-   * \code
-   * UnicodeString str(u"literal");
-   * if (str == u"other literal") { ... }
-   * \endcode
-   *
    * @param src String using only invariant characters.
    * @param textLength Length of src, or -1 if NUL-terminated.
-   * @param inv Signature-distinguishing parameter, use US_INV.
+   * @param inv Signature-distinguishing paramater, use US_INV.
    *
    * @see US_INV
    * @stable ICU 3.2
@@ -3597,7 +3306,7 @@ public:
    * @param src source string
    * @stable ICU 56
    */
-  UnicodeString(UnicodeString &&src) noexcept;
+  UnicodeString(UnicodeString &&src) U_NOEXCEPT;
 
   /**
    * 'Substring' constructor from tail of source string.
@@ -3620,7 +3329,7 @@ public:
    * Clone this object, an instance of a subclass of Replaceable.
    * Clones can be used concurrently in multiple threads.
    * If a subclass does not implement clone(), or if an error occurs,
-   * then nullptr is returned.
+   * then NULL is returned.
    * The caller must delete the clone.
    *
    * @return a clone of this object
@@ -3629,62 +3338,12 @@ public:
    * @see getDynamicClassID
    * @stable ICU 2.6
    */
-  virtual UnicodeString *clone() const override;
+  virtual UnicodeString *clone() const;
 
   /** Destructor.
    * @stable ICU 2.0
    */
   virtual ~UnicodeString();
-
-  /**
-   * Readonly-aliasing factory method.
-   * Aliases the same buffer as the input `text`
-   * which is, or which is implicitly convertible to,
-   * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view.
-   * The string is bogus if the string view is too long.
-   *
-   * The text will be used for the UnicodeString object, but
-   * it will not be released when the UnicodeString is destroyed.
-   * This has copy-on-write semantics:
-   * When the string is modified, then the buffer is first copied into
-   * newly allocated memory.
-   * The aliased buffer is never modified.
-   *
-   * In an assignment to another UnicodeString, when using the copy constructor
-   * or the assignment operator, the text will be copied.
-   * When using fastCopyFrom(), the text will be aliased again,
-   * so that both strings then alias the same readonly-text.
-   *
-   * @param text The string view to alias for the UnicodeString.
-   * @stable ICU 76
-   */
-  template<typename S, typename = std::enable_if_t<ConvertibleToU16StringView<S>>>
-  static inline UnicodeString readOnlyAlias(const S &text) {
-    return readOnlyAliasFromU16StringView(internal::toU16StringView(text));
-  }
-
-  /**
-   * Readonly-aliasing factory method.
-   * Aliases the same buffer as the input `text`.
-   *
-   * The text will be used for the UnicodeString object, but
-   * it will not be released when the UnicodeString is destroyed.
-   * This has copy-on-write semantics:
-   * When the string is modified, then the buffer is first copied into
-   * newly allocated memory.
-   * The aliased buffer is never modified.
-   *
-   * In an assignment to another UnicodeString, when using the copy constructor
-   * or the assignment operator, the text will be copied.
-   * When using fastCopyFrom(), the text will be aliased again,
-   * so that both strings then alias the same readonly-text.
-   *
-   * @param text The UnicodeString to alias.
-   * @stable ICU 76
-   */
-  static inline UnicodeString readOnlyAlias(const UnicodeString &text) {
-    return readOnlyAliasFromUnicodeString(text);
-  }
 
   /**
    * Create a UnicodeString from a UTF-8 string.
@@ -3706,7 +3365,7 @@ public:
    * Illegal input is replaced with U+FFFD. Otherwise, errors result in a bogus string.
    * Calls u_strFromUTF32WithSub().
    *
-   * @param utf32 UTF-32 input string. Must not be nullptr.
+   * @param utf32 UTF-32 input string. Must not be NULL.
    * @param length Length of the input string, or -1 if NUL-terminated.
    * @return A UnicodeString with equivalent UTF-16 contents.
    * @see toUTF32
@@ -3785,7 +3444,7 @@ public:
    *
    * @stable ICU 2.2
    */
-  virtual UClassID getDynamicClassID() const override;
+  virtual UClassID getDynamicClassID() const;
 
   //========================================
   // Implementation methods
@@ -3796,26 +3455,23 @@ protected:
    * Implement Replaceable::getLength() (see jitterbug 1027).
    * @stable ICU 2.4
    */
-  virtual int32_t getLength() const override;
+  virtual int32_t getLength() const;
 
   /**
    * The change in Replaceable to use virtual getCharAt() allows
    * UnicodeString::charAt() to be inline again (see jitterbug 709).
    * @stable ICU 2.4
    */
-  virtual char16_t getCharAt(int32_t offset) const override;
+  virtual char16_t getCharAt(int32_t offset) const;
 
   /**
    * The change in Replaceable to use virtual getChar32At() allows
    * UnicodeString::char32At() to be inline again (see jitterbug 709).
    * @stable ICU 2.4
    */
-  virtual UChar32 getChar32At(int32_t offset) const override;
+  virtual UChar32 getChar32At(int32_t offset) const;
 
 private:
-  static UnicodeString readOnlyAliasFromU16StringView(std::u16string_view text);
-  static UnicodeString readOnlyAliasFromUnicodeString(const UnicodeString &text);
-
   // For char* constructors. Could be made public.
   UnicodeString &setToUTF8(StringPiece utf8);
   // For extract(char*).
@@ -3831,23 +3487,7 @@ private:
    * Internal string contents comparison, called by operator==.
    * Requires: this & text not bogus and have same lengths.
    */
-  inline UBool doEquals(const UnicodeString &text, int32_t len) const {
-    return doEquals(text.getArrayStart(), len);
-  }
-  UBool doEquals(const char16_t *text, int32_t len) const;
-
-  inline UBool
-  doEqualsSubstring(int32_t start,
-           int32_t length,
-           const UnicodeString& srcText,
-           int32_t srcStart,
-           int32_t srcLength) const;
-
-  UBool doEqualsSubstring(int32_t start,
-           int32_t length,
-           const char16_t *srcChars,
-           int32_t srcStart,
-           int32_t srcLength) const;
+  UBool doEquals(const UnicodeString &text, int32_t len) const;
 
   inline int8_t
   doCompare(int32_t start,
@@ -3929,22 +3569,20 @@ private:
                const char16_t *srcChars,
                int32_t srcStart,
                int32_t srcLength);
-  UnicodeString& doReplace(int32_t start, int32_t length, std::u16string_view src);
 
   UnicodeString& doAppend(const UnicodeString& src, int32_t srcStart, int32_t srcLength);
   UnicodeString& doAppend(const char16_t *srcChars, int32_t srcStart, int32_t srcLength);
-  UnicodeString& doAppend(std::u16string_view src);
 
   UnicodeString& doReverse(int32_t start,
                int32_t length);
 
   // calculate hash code
-  int32_t doHashCode() const;
+  int32_t doHashCode(void) const;
 
   // get pointer to start of array
   // these do not check for kOpenGetBuffer, unlike the public getBuffer() function
-  inline char16_t* getArrayStart();
-  inline const char16_t* getArrayStart() const;
+  inline char16_t* getArrayStart(void);
+  inline const char16_t* getArrayStart(void) const;
 
   inline UBool hasShortLength() const;
   inline int32_t getShortLength() const;
@@ -3971,16 +3609,16 @@ private:
   UBool allocate(int32_t capacity);
 
   // release the array if owned
-  void releaseArray();
+  void releaseArray(void);
 
   // turn a bogus string into an empty one
   void unBogus();
 
-  // implements assignment operator, copy constructor, and fastCopyFrom()
+  // implements assigment operator, copy constructor, and fastCopyFrom()
   UnicodeString &copyFrom(const UnicodeString &src, UBool fastCopy=false);
 
   // Copies just the fields without memory management.
-  void copyFieldsFrom(UnicodeString &src, UBool setSrcToBogus) noexcept;
+  void copyFieldsFrom(UnicodeString &src, UBool setSrcToBogus) U_NOEXCEPT;
 
   // Pin start and limit to acceptable values.
   inline void pinIndex(int32_t& start) const;
@@ -4033,10 +3671,10 @@ private:
    * Return false if memory could not be allocated.
    */
   UBool cloneArrayIfNeeded(int32_t newCapacity = -1,
-                           int32_t growCapacity = -1,
-                           UBool doCopyArray = true,
-                           int32_t** pBufferToDelete = nullptr,
-                           UBool forceClone = false);
+                            int32_t growCapacity = -1,
+                            UBool doCopyArray = true,
+                            int32_t **pBufferToDelete = 0,
+                            UBool forceClone = false);
 
   /**
    * Common function for UnicodeString case mappings.
@@ -4051,9 +3689,9 @@ private:
           UStringCaseMapper *stringCaseMapper);
 
   // ref counting
-  void addRef();
-  int32_t removeRef();
-  int32_t refCount() const;
+  void addRef(void);
+  int32_t removeRef(void);
+  int32_t refCount(void) const;
 
   // constants
   enum {
@@ -4062,13 +3700,13 @@ private:
      * Must be at least U16_MAX_LENGTH for the single-code point constructor to work.
      * @see UNISTR_OBJECT_SIZE
      */
-    US_STACKBUF_SIZE = static_cast<int32_t>(UNISTR_OBJECT_SIZE - sizeof(void*) - 2) / U_SIZEOF_UCHAR,
+    US_STACKBUF_SIZE=(int32_t)(UNISTR_OBJECT_SIZE-sizeof(void *)-2)/U_SIZEOF_UCHAR,
     kInvalidUChar=0xffff, // U+FFFF returned by charAt(invalid index)
     kInvalidHashCode=0, // invalid hash code
     kEmptyHashCode=1, // hash code for empty string
 
     // bit flag values for fLengthAndFlags
-    kIsBogus=1,         // this string is bogus, i.e., not valid or nullptr
+    kIsBogus=1,         // this string is bogus, i.e., not valid or NULL
     kUsingStackBuffer=2,// using fUnion.fStackFields instead of fUnion.fFields
     kRefCounted=4,      // there is a refCount field before the characters in fArray
     kBufferIsReadonly=8,// do not write to this buffer
@@ -4153,7 +3791,7 @@ private:
 };
 
 /**
- * Creates a new UnicodeString from the concatenation of two others.
+ * Create a new UnicodeString with the concatenation of two others.
  *
  * @param s1 The first string to be copied to the new one.
  * @param s2 The second string to be copied to the new one, after s1.
@@ -4162,29 +3800,6 @@ private:
  */
 U_COMMON_API UnicodeString U_EXPORT2
 operator+ (const UnicodeString &s1, const UnicodeString &s2);
-
-/**
- * Creates a new UnicodeString from the concatenation of a UnicodeString and `s2`
- * which is, or which is implicitly convertible to,
- * a std::u16string_view or (if U_SIZEOF_WCHAR_T==2) std::wstring_view.
- *
- * @param s1 The string to be copied to the new one.
- * @param s2 The string view to be copied to the new string, after s1.
- * @return UnicodeString(s1).append(s2)
- * @stable ICU 76
- */
-template<
-    typename US, typename S,
-    typename = std::enable_if_t<ConvertibleToU16StringView<S> && std::is_same_v<US, UnicodeString>>>
-inline UnicodeString operator+(const US &s1, const S &s2) {
-  return unistr_internalConcat(s1, internal::toU16StringView(s2));
-}
-
-#ifndef U_FORCE_HIDE_INTERNAL_API
-/** @internal */
-U_COMMON_API UnicodeString U_EXPORT2
-unistr_internalConcat(const UnicodeString &s1, std::u16string_view s2);
-#endif
 
 //========================================
 // Inline members
@@ -4288,18 +3903,18 @@ UnicodeString::hashCode() const
 
 inline UBool
 UnicodeString::isBogus() const
-{ return fUnion.fFields.fLengthAndFlags & kIsBogus; }
+{ return (UBool)(fUnion.fFields.fLengthAndFlags & kIsBogus); }
 
 inline UBool
 UnicodeString::isWritable() const
-{ return !(fUnion.fFields.fLengthAndFlags & (kOpenGetBuffer | kIsBogus)); }
+{ return (UBool)!(fUnion.fFields.fLengthAndFlags&(kOpenGetBuffer|kIsBogus)); }
 
 inline UBool
 UnicodeString::isBufferWritable() const
 {
-  return
+  return (UBool)(
       !(fUnion.fFields.fLengthAndFlags&(kOpenGetBuffer|kIsBogus|kBufferIsReadonly)) &&
-      (!(fUnion.fFields.fLengthAndFlags&kRefCounted) || refCount()==1);
+      (!(fUnion.fFields.fLengthAndFlags&kRefCounted) || refCount()==1));
 }
 
 inline const char16_t *
@@ -4324,7 +3939,7 @@ UnicodeString::doCompare(int32_t start,
               int32_t srcLength) const
 {
   if(srcText.isBogus()) {
-    return static_cast<int8_t>(!isBogus()); // 0 if both are bogus, 1 otherwise
+    return (int8_t)!isBogus(); // 0 if both are bogus, 1 otherwise
   } else {
     srcText.pinIndices(srcStart, srcLength);
     return doCompare(start, thisLength, srcText.getArrayStart(), srcStart, srcLength);
@@ -4332,21 +3947,6 @@ UnicodeString::doCompare(int32_t start,
 }
 
 inline UBool
-UnicodeString::doEqualsSubstring(int32_t start,
-              int32_t thisLength,
-              const UnicodeString& srcText,
-              int32_t srcStart,
-              int32_t srcLength) const
-{
-  if(srcText.isBogus()) {
-    return isBogus();
-  } else {
-    srcText.pinIndices(srcStart, srcLength);
-    return !isBogus() && doEqualsSubstring(start, thisLength, srcText.getArrayStart(), srcStart, srcLength);
-  }
-}
-
-inline bool
 UnicodeString::operator== (const UnicodeString& text) const
 {
   if(isBogus()) {
@@ -4357,7 +3957,7 @@ UnicodeString::operator== (const UnicodeString& text) const
   }
 }
 
-inline bool
+inline UBool
 UnicodeString::operator!= (const UnicodeString& text) const
 { return (! operator==(text)); }
 
@@ -4431,7 +4031,7 @@ UnicodeString::doCompareCodePointOrder(int32_t start,
                                        int32_t srcLength) const
 {
   if(srcText.isBogus()) {
-    return static_cast<int8_t>(!isBogus()); // 0 if both are bogus, 1 otherwise
+    return (int8_t)!isBogus(); // 0 if both are bogus, 1 otherwise
   } else {
     srcText.pinIndices(srcStart, srcLength);
     return doCompareCodePointOrder(start, thisLength, srcText.getArrayStart(), srcStart, srcLength);
@@ -4493,7 +4093,7 @@ UnicodeString::doCaseCompare(int32_t start,
                              uint32_t options) const
 {
   if(srcText.isBogus()) {
-    return static_cast<int8_t>(!isBogus()); // 0 if both are bogus, 1 otherwise
+    return (int8_t)!isBogus(); // 0 if both are bogus, 1 otherwise
   } else {
     srcText.pinIndices(srcStart, srcLength);
     return doCaseCompare(start, thisLength, srcText.getArrayStart(), srcStart, srcLength, options);
@@ -4726,20 +4326,20 @@ UnicodeString::lastIndexOf(UChar32 c,
 
 inline UBool
 UnicodeString::startsWith(const UnicodeString& text) const
-{ return doEqualsSubstring(0, text.length(), text, 0, text.length()); }
+{ return compare(0, text.length(), text, 0, text.length()) == 0; }
 
 inline UBool
 UnicodeString::startsWith(const UnicodeString& srcText,
               int32_t srcStart,
               int32_t srcLength) const
-{ return doEqualsSubstring(0, srcLength, srcText, srcStart, srcLength); }
+{ return doCompare(0, srcLength, srcText, srcStart, srcLength) == 0; }
 
 inline UBool
 UnicodeString::startsWith(ConstChar16Ptr srcChars, int32_t srcLength) const {
   if(srcLength < 0) {
     srcLength = u_strlen(toUCharPtr(srcChars));
   }
-  return doEqualsSubstring(0, srcLength, srcChars, 0, srcLength);
+  return doCompare(0, srcLength, srcChars, 0, srcLength) == 0;
 }
 
 inline UBool
@@ -4747,21 +4347,21 @@ UnicodeString::startsWith(const char16_t *srcChars, int32_t srcStart, int32_t sr
   if(srcLength < 0) {
     srcLength = u_strlen(toUCharPtr(srcChars));
   }
-  return doEqualsSubstring(0, srcLength, srcChars, srcStart, srcLength);
+  return doCompare(0, srcLength, srcChars, srcStart, srcLength) == 0;
 }
 
 inline UBool
 UnicodeString::endsWith(const UnicodeString& text) const
-{ return doEqualsSubstring(length() - text.length(), text.length(),
-           text, 0, text.length()); }
+{ return doCompare(length() - text.length(), text.length(),
+           text, 0, text.length()) == 0; }
 
 inline UBool
 UnicodeString::endsWith(const UnicodeString& srcText,
             int32_t srcStart,
             int32_t srcLength) const {
   srcText.pinIndices(srcStart, srcLength);
-  return doEqualsSubstring(length() - srcLength, srcLength,
-                   srcText, srcStart, srcLength);
+  return doCompare(length() - srcLength, srcLength,
+                   srcText, srcStart, srcLength) == 0;
 }
 
 inline UBool
@@ -4770,7 +4370,8 @@ UnicodeString::endsWith(ConstChar16Ptr srcChars,
   if(srcLength < 0) {
     srcLength = u_strlen(toUCharPtr(srcChars));
   }
-  return doEqualsSubstring(length() - srcLength, srcLength, srcChars, 0, srcLength);
+  return doCompare(length() - srcLength, srcLength,
+                   srcChars, 0, srcLength) == 0;
 }
 
 inline UBool
@@ -4780,8 +4381,8 @@ UnicodeString::endsWith(const char16_t *srcChars,
   if(srcLength < 0) {
     srcLength = u_strlen(toUCharPtr(srcChars + srcStart));
   }
-  return doEqualsSubstring(length() - srcLength, srcLength,
-                   srcChars, srcStart, srcLength);
+  return doCompare(length() - srcLength, srcLength,
+                   srcChars, srcStart, srcLength) == 0;
 }
 
 //========================================
@@ -4882,7 +4483,7 @@ UnicodeString::extract(int32_t start,
 
 {
   // This dstSize value will be checked explicitly
-  return extract(start, _length, dst, dst != nullptr ? 0xffffffff : 0, codepage);
+  return extract(start, _length, dst, dst!=0 ? 0xffffffff : 0, codepage);
 }
 
 #endif
@@ -4905,7 +4506,7 @@ UnicodeString::tempSubStringBetween(int32_t start, int32_t limit) const {
 inline char16_t
 UnicodeString::doCharAt(int32_t offset) const
 {
-  if (static_cast<uint32_t>(offset) < static_cast<uint32_t>(length())) {
+  if((uint32_t)offset < (uint32_t)length()) {
     return getArrayStart()[offset];
   } else {
     return kInvalidUChar;
@@ -4938,7 +4539,7 @@ inline void
 UnicodeString::setShortLength(int32_t len) {
   // requires 0 <= len <= kMaxShortLength
   fUnion.fFields.fLengthAndFlags =
-    static_cast<int16_t>((fUnion.fFields.fLengthAndFlags & kAllStorageFlags) | (len << kLengthShift));
+    (int16_t)((fUnion.fFields.fLengthAndFlags & kAllStorageFlags) | (len << kLengthShift));
 }
 
 inline void
@@ -5111,18 +4712,18 @@ UnicodeString::remove(int32_t start,
         // remove(guaranteed everything) of a bogus string makes the string empty and non-bogus
         return remove();
     }
-    return doReplace(start, _length, nullptr, 0, 0);
+    return doReplace(start, _length, NULL, 0, 0);
 }
 
 inline UnicodeString&
 UnicodeString::removeBetween(int32_t start,
                 int32_t limit)
-{ return doReplace(start, limit - start, nullptr, 0, 0); }
+{ return doReplace(start, limit - start, NULL, 0, 0); }
 
 inline UnicodeString &
 UnicodeString::retainBetween(int32_t start, int32_t limit) {
   truncate(limit);
-  return doReplace(0, start, nullptr, 0, 0);
+  return doReplace(0, start, NULL, 0, 0);
 }
 
 inline UBool
@@ -5132,7 +4733,7 @@ UnicodeString::truncate(int32_t targetLength)
     // truncate(0) of a bogus string makes the string empty and non-bogus
     unBogus();
     return false;
-  } else if (static_cast<uint32_t>(targetLength) < static_cast<uint32_t>(length())) {
+  } else if((uint32_t)targetLength < (uint32_t)length()) {
     setLength(targetLength);
     return true;
   } else {

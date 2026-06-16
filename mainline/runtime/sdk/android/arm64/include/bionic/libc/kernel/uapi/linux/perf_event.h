@@ -228,7 +228,6 @@ enum perf_event_read_format {
 #define PERF_ATTR_SIZE_VER6 120
 #define PERF_ATTR_SIZE_VER7 128
 #define PERF_ATTR_SIZE_VER8 136
-#define PERF_ATTR_SIZE_VER9 144
 struct perf_event_attr {
   __u32 type;
   __u32 size;
@@ -239,7 +238,7 @@ struct perf_event_attr {
   };
   __u64 sample_type;
   __u64 read_format;
-  __u64 disabled : 1, inherit : 1, pinned : 1, exclusive : 1, exclude_user : 1, exclude_kernel : 1, exclude_hv : 1, exclude_idle : 1, mmap : 1, comm : 1, freq : 1, inherit_stat : 1, enable_on_exec : 1, task : 1, watermark : 1, precise_ip : 2, mmap_data : 1, sample_id_all : 1, exclude_host : 1, exclude_guest : 1, exclude_callchain_kernel : 1, exclude_callchain_user : 1, mmap2 : 1, comm_exec : 1, use_clockid : 1, context_switch : 1, write_backward : 1, namespaces : 1, ksymbol : 1, bpf_event : 1, aux_output : 1, cgroup : 1, text_poke : 1, build_id : 1, inherit_thread : 1, remove_on_exec : 1, sigtrap : 1, defer_callchain : 1, defer_output : 1, __reserved_1 : 24;
+  __u64 disabled : 1, inherit : 1, pinned : 1, exclusive : 1, exclude_user : 1, exclude_kernel : 1, exclude_hv : 1, exclude_idle : 1, mmap : 1, comm : 1, freq : 1, inherit_stat : 1, enable_on_exec : 1, task : 1, watermark : 1, precise_ip : 2, mmap_data : 1, sample_id_all : 1, exclude_host : 1, exclude_guest : 1, exclude_callchain_kernel : 1, exclude_callchain_user : 1, mmap2 : 1, comm_exec : 1, use_clockid : 1, context_switch : 1, write_backward : 1, namespaces : 1, ksymbol : 1, bpf_event : 1, aux_output : 1, cgroup : 1, text_poke : 1, build_id : 1, inherit_thread : 1, remove_on_exec : 1, sigtrap : 1, __reserved_1 : 26;
   union {
     __u32 wakeup_events;
     __u32 wakeup_watermark;
@@ -274,7 +273,6 @@ struct perf_event_attr {
   };
   __u64 sig_data;
   __u64 config3;
-  __u64 config4;
 };
 struct perf_event_query_bpf {
   __u32 ids_len;
@@ -386,7 +384,6 @@ enum perf_event_type {
   PERF_RECORD_CGROUP = 19,
   PERF_RECORD_TEXT_POKE = 20,
   PERF_RECORD_AUX_OUTPUT_HW_ID = 21,
-  PERF_RECORD_CALLCHAIN_DEFERRED = 22,
   PERF_RECORD_MAX,
 };
 enum perf_record_ksymbol_type {
@@ -408,16 +405,15 @@ enum perf_callchain_context {
   PERF_CONTEXT_HV = (__u64) - 32,
   PERF_CONTEXT_KERNEL = (__u64) - 128,
   PERF_CONTEXT_USER = (__u64) - 512,
-  PERF_CONTEXT_USER_DEFERRED = (__u64) - 640,
   PERF_CONTEXT_GUEST = (__u64) - 2048,
   PERF_CONTEXT_GUEST_KERNEL = (__u64) - 2176,
   PERF_CONTEXT_GUEST_USER = (__u64) - 2560,
   PERF_CONTEXT_MAX = (__u64) - 4095,
 };
-#define PERF_AUX_FLAG_TRUNCATED 0x0001
-#define PERF_AUX_FLAG_OVERWRITE 0x0002
-#define PERF_AUX_FLAG_PARTIAL 0x0004
-#define PERF_AUX_FLAG_COLLISION 0x0008
+#define PERF_AUX_FLAG_TRUNCATED 0x01
+#define PERF_AUX_FLAG_OVERWRITE 0x02
+#define PERF_AUX_FLAG_PARTIAL 0x04
+#define PERF_AUX_FLAG_COLLISION 0x08
 #define PERF_AUX_FLAG_PMU_FORMAT_TYPE_MASK 0xff00
 #define PERF_AUX_FLAG_CORESIGHT_FORMAT_CORESIGHT 0x0000
 #define PERF_AUX_FLAG_CORESIGHT_FORMAT_RAW 0x0100
@@ -429,104 +425,86 @@ enum perf_callchain_context {
 union perf_mem_data_src {
   __u64 val;
   struct {
-    __u64 mem_op : 5, mem_lvl : 14, mem_snoop : 5, mem_lock : 2, mem_dtlb : 7, mem_lvl_num : 4, mem_remote : 1, mem_snoopx : 2, mem_blk : 3, mem_hops : 3, mem_region : 5, mem_rsvd : 13;
+    __u64 mem_op : 5, mem_lvl : 14, mem_snoop : 5, mem_lock : 2, mem_dtlb : 7, mem_lvl_num : 4, mem_remote : 1, mem_snoopx : 2, mem_blk : 3, mem_hops : 3, mem_rsvd : 18;
   };
 };
 #elif defined(__BIG_ENDIAN_BITFIELD)
 union perf_mem_data_src {
   __u64 val;
   struct {
-    __u64 mem_rsvd : 13, mem_region : 5, mem_hops : 3, mem_blk : 3, mem_snoopx : 2, mem_remote : 1, mem_lvl_num : 4, mem_dtlb : 7, mem_lock : 2, mem_snoop : 5, mem_lvl : 14, mem_op : 5;
+    __u64 mem_rsvd : 18, mem_hops : 3, mem_blk : 3, mem_snoopx : 2, mem_remote : 1, mem_lvl_num : 4, mem_dtlb : 7, mem_lock : 2, mem_snoop : 5, mem_lvl : 14, mem_op : 5;
   };
 };
 #else
 #error "Unknown endianness"
 #endif
-#define PERF_MEM_OP_NA 0x0001
-#define PERF_MEM_OP_LOAD 0x0002
-#define PERF_MEM_OP_STORE 0x0004
-#define PERF_MEM_OP_PFETCH 0x0008
-#define PERF_MEM_OP_EXEC 0x0010
+#define PERF_MEM_OP_NA 0x01
+#define PERF_MEM_OP_LOAD 0x02
+#define PERF_MEM_OP_STORE 0x04
+#define PERF_MEM_OP_PFETCH 0x08
+#define PERF_MEM_OP_EXEC 0x10
 #define PERF_MEM_OP_SHIFT 0
-#define PERF_MEM_LVL_NA 0x0001
-#define PERF_MEM_LVL_HIT 0x0002
-#define PERF_MEM_LVL_MISS 0x0004
-#define PERF_MEM_LVL_L1 0x0008
-#define PERF_MEM_LVL_LFB 0x0010
-#define PERF_MEM_LVL_L2 0x0020
-#define PERF_MEM_LVL_L3 0x0040
-#define PERF_MEM_LVL_LOC_RAM 0x0080
-#define PERF_MEM_LVL_REM_RAM1 0x0100
-#define PERF_MEM_LVL_REM_RAM2 0x0200
-#define PERF_MEM_LVL_REM_CCE1 0x0400
-#define PERF_MEM_LVL_REM_CCE2 0x0800
+#define PERF_MEM_LVL_NA 0x01
+#define PERF_MEM_LVL_HIT 0x02
+#define PERF_MEM_LVL_MISS 0x04
+#define PERF_MEM_LVL_L1 0x08
+#define PERF_MEM_LVL_LFB 0x10
+#define PERF_MEM_LVL_L2 0x20
+#define PERF_MEM_LVL_L3 0x40
+#define PERF_MEM_LVL_LOC_RAM 0x80
+#define PERF_MEM_LVL_REM_RAM1 0x100
+#define PERF_MEM_LVL_REM_RAM2 0x200
+#define PERF_MEM_LVL_REM_CCE1 0x400
+#define PERF_MEM_LVL_REM_CCE2 0x800
 #define PERF_MEM_LVL_IO 0x1000
 #define PERF_MEM_LVL_UNC 0x2000
 #define PERF_MEM_LVL_SHIFT 5
-#define PERF_MEM_REMOTE_REMOTE 0x0001
+#define PERF_MEM_REMOTE_REMOTE 0x01
 #define PERF_MEM_REMOTE_SHIFT 37
-#define PERF_MEM_LVLNUM_L1 0x0001
-#define PERF_MEM_LVLNUM_L2 0x0002
-#define PERF_MEM_LVLNUM_L3 0x0003
-#define PERF_MEM_LVLNUM_L4 0x0004
-#define PERF_MEM_LVLNUM_L2_MHB 0x0005
-#define PERF_MEM_LVLNUM_MSC 0x0006
-#define PERF_MEM_LVLNUM_L0 0x0007
-#define PERF_MEM_LVLNUM_UNC 0x0008
-#define PERF_MEM_LVLNUM_CXL 0x0009
-#define PERF_MEM_LVLNUM_IO 0x000a
-#define PERF_MEM_LVLNUM_ANY_CACHE 0x000b
-#define PERF_MEM_LVLNUM_LFB 0x000c
-#define PERF_MEM_LVLNUM_RAM 0x000d
-#define PERF_MEM_LVLNUM_PMEM 0x000e
-#define PERF_MEM_LVLNUM_NA 0x000f
+#define PERF_MEM_LVLNUM_L1 0x01
+#define PERF_MEM_LVLNUM_L2 0x02
+#define PERF_MEM_LVLNUM_L3 0x03
+#define PERF_MEM_LVLNUM_L4 0x04
+#define PERF_MEM_LVLNUM_L2_MHB 0x05
+#define PERF_MEM_LVLNUM_MSC 0x06
+#define PERF_MEM_LVLNUM_UNC 0x08
+#define PERF_MEM_LVLNUM_CXL 0x09
+#define PERF_MEM_LVLNUM_IO 0x0a
+#define PERF_MEM_LVLNUM_ANY_CACHE 0x0b
+#define PERF_MEM_LVLNUM_LFB 0x0c
+#define PERF_MEM_LVLNUM_RAM 0x0d
+#define PERF_MEM_LVLNUM_PMEM 0x0e
+#define PERF_MEM_LVLNUM_NA 0x0f
 #define PERF_MEM_LVLNUM_SHIFT 33
-#define PERF_MEM_SNOOP_NA 0x0001
-#define PERF_MEM_SNOOP_NONE 0x0002
-#define PERF_MEM_SNOOP_HIT 0x0004
-#define PERF_MEM_SNOOP_MISS 0x0008
-#define PERF_MEM_SNOOP_HITM 0x0010
+#define PERF_MEM_SNOOP_NA 0x01
+#define PERF_MEM_SNOOP_NONE 0x02
+#define PERF_MEM_SNOOP_HIT 0x04
+#define PERF_MEM_SNOOP_MISS 0x08
+#define PERF_MEM_SNOOP_HITM 0x10
 #define PERF_MEM_SNOOP_SHIFT 19
-#define PERF_MEM_SNOOPX_FWD 0x0001
-#define PERF_MEM_SNOOPX_PEER 0x0002
+#define PERF_MEM_SNOOPX_FWD 0x01
+#define PERF_MEM_SNOOPX_PEER 0x02
 #define PERF_MEM_SNOOPX_SHIFT 38
-#define PERF_MEM_LOCK_NA 0x0001
-#define PERF_MEM_LOCK_LOCKED 0x0002
+#define PERF_MEM_LOCK_NA 0x01
+#define PERF_MEM_LOCK_LOCKED 0x02
 #define PERF_MEM_LOCK_SHIFT 24
-#define PERF_MEM_TLB_NA 0x0001
-#define PERF_MEM_TLB_HIT 0x0002
-#define PERF_MEM_TLB_MISS 0x0004
-#define PERF_MEM_TLB_L1 0x0008
-#define PERF_MEM_TLB_L2 0x0010
-#define PERF_MEM_TLB_WK 0x0020
-#define PERF_MEM_TLB_OS 0x0040
+#define PERF_MEM_TLB_NA 0x01
+#define PERF_MEM_TLB_HIT 0x02
+#define PERF_MEM_TLB_MISS 0x04
+#define PERF_MEM_TLB_L1 0x08
+#define PERF_MEM_TLB_L2 0x10
+#define PERF_MEM_TLB_WK 0x20
+#define PERF_MEM_TLB_OS 0x40
 #define PERF_MEM_TLB_SHIFT 26
-#define PERF_MEM_BLK_NA 0x0001
-#define PERF_MEM_BLK_DATA 0x0002
-#define PERF_MEM_BLK_ADDR 0x0004
+#define PERF_MEM_BLK_NA 0x01
+#define PERF_MEM_BLK_DATA 0x02
+#define PERF_MEM_BLK_ADDR 0x04
 #define PERF_MEM_BLK_SHIFT 40
-#define PERF_MEM_HOPS_0 0x0001
-#define PERF_MEM_HOPS_1 0x0002
-#define PERF_MEM_HOPS_2 0x0003
-#define PERF_MEM_HOPS_3 0x0004
+#define PERF_MEM_HOPS_0 0x01
+#define PERF_MEM_HOPS_1 0x02
+#define PERF_MEM_HOPS_2 0x03
+#define PERF_MEM_HOPS_3 0x04
 #define PERF_MEM_HOPS_SHIFT 43
-#define PERF_MEM_REGION_NA 0x0
-#define PERF_MEM_REGION_RSVD 0x01
-#define PERF_MEM_REGION_L_SHARE 0x02
-#define PERF_MEM_REGION_L_NON_SHARE 0x03
-#define PERF_MEM_REGION_O_IO 0x04
-#define PERF_MEM_REGION_O_SHARE 0x05
-#define PERF_MEM_REGION_O_NON_SHARE 0x06
-#define PERF_MEM_REGION_MMIO 0x07
-#define PERF_MEM_REGION_MEM0 0x08
-#define PERF_MEM_REGION_MEM1 0x09
-#define PERF_MEM_REGION_MEM2 0x0a
-#define PERF_MEM_REGION_MEM3 0x0b
-#define PERF_MEM_REGION_MEM4 0x0c
-#define PERF_MEM_REGION_MEM5 0x0d
-#define PERF_MEM_REGION_MEM6 0x0e
-#define PERF_MEM_REGION_MEM7 0x0f
-#define PERF_MEM_REGION_SHIFT 46
 #define PERF_MEM_S(a,s) (((__u64) PERF_MEM_ ##a ##_ ##s) << PERF_MEM_ ##a ##_SHIFT)
 struct perf_branch_entry {
   __u64 from;

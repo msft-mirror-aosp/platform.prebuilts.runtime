@@ -28,24 +28,26 @@ enum DebuggerdDumpType : uint8_t {
   kDebuggerdTombstoneProto,
 };
 
-inline const char* get_dump_type_name(const DebuggerdDumpType& dump_type) {
-  switch (dump_type) {
-    case kDebuggerdNativeBacktrace:
-      return "kDebuggerdNativeBacktrace";
-    case kDebuggerdTombstone:
-      return "kDebuggerdTombstone";
-    case kDebuggerdJavaBacktrace:
-      return "kDebuggerdJavaBacktrace";
-    case kDebuggerdAnyIntercept:
-      return "kDebuggerdAnyIntercept";
-    case kDebuggerdTombstoneProto:
-      return "kDebuggerdTombstoneProto";
-    default:
-      return "[unknown]";
-  }
-}
-
 inline std::ostream& operator<<(std::ostream& stream, const DebuggerdDumpType& rhs) {
-  stream << get_dump_type_name(rhs);
+  switch (rhs) {
+    case kDebuggerdNativeBacktrace:
+      stream << "kDebuggerdNativeBacktrace";
+      break;
+    case kDebuggerdTombstone:
+      stream << "kDebuggerdTombstone";
+      break;
+    case kDebuggerdJavaBacktrace:
+      stream << "kDebuggerdJavaBacktrace";
+      break;
+    case kDebuggerdAnyIntercept:
+      stream << "kDebuggerdAnyIntercept";
+      break;
+    case kDebuggerdTombstoneProto:
+      stream << "kDebuggerdTombstoneProto";
+      break;
+    default:
+      stream << "[unknown]";
+  }
+
   return stream;
 }

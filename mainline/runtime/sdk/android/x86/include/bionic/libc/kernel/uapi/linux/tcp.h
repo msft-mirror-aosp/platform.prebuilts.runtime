@@ -16,7 +16,6 @@ union tcp_word_hdr {
 };
 #define tcp_flag_word(tp) (((union tcp_word_hdr *) (tp))->words[3])
 enum {
-  TCP_FLAG_AE = __constant_cpu_to_be32(0x01000000),
   TCP_FLAG_CWR = __constant_cpu_to_be32(0x00800000),
   TCP_FLAG_ECE = __constant_cpu_to_be32(0x00400000),
   TCP_FLAG_URG = __constant_cpu_to_be32(0x00200000),
@@ -25,7 +24,7 @@ enum {
   TCP_FLAG_RST = __constant_cpu_to_be32(0x00040000),
   TCP_FLAG_SYN = __constant_cpu_to_be32(0x00020000),
   TCP_FLAG_FIN = __constant_cpu_to_be32(0x00010000),
-  TCP_RESERVED_BITS = __constant_cpu_to_be32(0x0E000000),
+  TCP_RESERVED_BITS = __constant_cpu_to_be32(0x0F000000),
   TCP_DATA_OFFSET = __constant_cpu_to_be32(0xF0000000)
 };
 #define TCP_MSS_DEFAULT 536U
@@ -73,9 +72,6 @@ enum {
 #define TCP_AO_GET_KEYS 41
 #define TCP_AO_REPAIR 42
 #define TCP_IS_MPTCP 43
-#define TCP_RTO_MAX_MS 44
-#define TCP_RTO_MIN_US 45
-#define TCP_DELACK_MAX_US 46
 #define TCP_REPAIR_ON 1
 #define TCP_REPAIR_OFF 0
 #define TCP_REPAIR_OFF_NO_WP - 1
@@ -109,7 +105,6 @@ enum tcp_fastopen_client_fail {
 #define TCPI_OPT_ECN_SEEN 16
 #define TCPI_OPT_SYN_DATA 32
 #define TCPI_OPT_USEC_TS 64
-#define TCPI_OPT_TFO_CHILD 128
 enum tcp_ca_state {
   TCP_CA_Open = 0,
 #define TCPF_CA_Open (1 << TCP_CA_Open)
@@ -122,18 +117,6 @@ enum tcp_ca_state {
   TCP_CA_Loss = 4
 #define TCPF_CA_Loss (1 << TCP_CA_Loss)
 };
-#define TCPI_ECN_MODE_DISABLED 0x0
-#define TCPI_ECN_MODE_RFC3168 0x1
-#define TCPI_ECN_MODE_ACCECN 0x2
-#define TCPI_ECN_MODE_PENDING 0x3
-#define TCP_ACCECN_OPT_NOT_SEEN 0x0
-#define TCP_ACCECN_OPT_EMPTY_SEEN 0x1
-#define TCP_ACCECN_OPT_COUNTER_SEEN 0x2
-#define TCP_ACCECN_OPT_FAIL_SEEN 0x3
-#define TCP_ACCECN_ACE_FAIL_SEND BIT(0)
-#define TCP_ACCECN_ACE_FAIL_RECV BIT(1)
-#define TCP_ACCECN_OPT_FAIL_SEND BIT(2)
-#define TCP_ACCECN_OPT_FAIL_RECV BIT(3)
 struct tcp_info {
   __u8 tcpi_state;
   __u8 tcpi_ca_state;
@@ -194,14 +177,6 @@ struct tcp_info {
   __u16 tcpi_total_rto;
   __u16 tcpi_total_rto_recoveries;
   __u32 tcpi_total_rto_time;
-  __u32 tcpi_received_ce;
-  __u32 tcpi_delivered_e1_bytes;
-  __u32 tcpi_delivered_e0_bytes;
-  __u32 tcpi_delivered_ce_bytes;
-  __u32 tcpi_received_e1_bytes;
-  __u32 tcpi_received_e0_bytes;
-  __u32 tcpi_received_ce_bytes;
-  __u32 tcpi_ecn_mode : 2, tcpi_accecn_opt_seen : 2, tcpi_accecn_fail_mode : 4, tcpi_options2 : 24;
 };
 enum {
   TCP_NLA_PAD,

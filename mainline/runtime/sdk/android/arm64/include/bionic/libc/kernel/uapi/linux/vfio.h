@@ -8,7 +8,6 @@
 #define _UAPIVFIO_H
 #include <linux/types.h>
 #include <linux/ioctl.h>
-#include <linux/stddef.h>
 #define VFIO_API_VERSION 0
 #define VFIO_TYPE1_IOMMU 1
 #define VFIO_SPAPR_TCE_IOMMU 2
@@ -219,7 +218,6 @@ enum {
 };
 enum {
   VFIO_AP_REQ_IRQ_INDEX,
-  VFIO_AP_CFG_CHG_IRQ_INDEX,
   VFIO_AP_NUM_IRQS
 };
 struct vfio_pci_dependent_device {
@@ -301,25 +299,19 @@ struct vfio_device_feature {
 struct vfio_device_bind_iommufd {
   __u32 argsz;
   __u32 flags;
-#define VFIO_DEVICE_BIND_FLAG_TOKEN (1 << 0)
   __s32 iommufd;
   __u32 out_devid;
-  __aligned_u64 token_uuid_ptr;
 };
 #define VFIO_DEVICE_BIND_IOMMUFD _IO(VFIO_TYPE, VFIO_BASE + 18)
 struct vfio_device_attach_iommufd_pt {
   __u32 argsz;
   __u32 flags;
-#define VFIO_DEVICE_ATTACH_PASID (1 << 0)
   __u32 pt_id;
-  __u32 pasid;
 };
 #define VFIO_DEVICE_ATTACH_IOMMUFD_PT _IO(VFIO_TYPE, VFIO_BASE + 19)
 struct vfio_device_detach_iommufd_pt {
   __u32 argsz;
   __u32 flags;
-#define VFIO_DEVICE_DETACH_PASID (1 << 0)
-  __u32 pasid;
 };
 #define VFIO_DEVICE_DETACH_IOMMUFD_PT _IO(VFIO_TYPE, VFIO_BASE + 20)
 #define VFIO_DEVICE_FEATURE_PCI_VF_TOKEN (0)
@@ -389,18 +381,6 @@ struct vfio_device_feature_bus_master {
 #define VFIO_DEVICE_FEATURE_SET_MASTER 1
 };
 #define VFIO_DEVICE_FEATURE_BUS_MASTER 10
-#define VFIO_DEVICE_FEATURE_DMA_BUF 11
-struct vfio_region_dma_range {
-  __u64 offset;
-  __u64 length;
-};
-struct vfio_device_feature_dma_buf {
-  __u32 region_index;
-  __u32 open_flags;
-  __u32 flags;
-  __u32 nr_ranges;
-  struct vfio_region_dma_range dma_ranges[] __counted_by(nr_ranges);
-};
 struct vfio_iommu_type1_info {
   __u32 argsz;
   __u32 flags;
