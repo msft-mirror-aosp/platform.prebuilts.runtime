@@ -263,7 +263,19 @@ const char* AIBinder_Class_getFunctionName(AIBinder_Class* clazz, transaction_co
         __INTRODUCED_IN(36);
 
 /**
+ * This macro is not defined in older versions of the NDK. This can be
+ * used to write code that is compatible with older versions of the NDK, by
+ * compiling out references to the unavailable functions if this is not defined.
+ * However, updating the NDK is the only supported way to use the NDK.
+ */
+#define __ANDROID_BINDER_HAS_SCHEMA_MAP__
+
+/**
  * Map transaction codes to parcel schemas for given class.
+ *
+ * This is used for AIDL Runtime Inspection.
+ *
+ * Available since API level 38.
  *
  * Transaction codes start from 1, schemas with transaction code 1 will correspond to index 0 in
  * transactionCodeToFunctionSchemaMap. When defining methods, transaction codes are expected to be
